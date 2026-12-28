@@ -21,9 +21,17 @@ Phases 0 to 7, 7B, and 8 to 11: not started
   It stays in `.env.local` and never goes in Vercel.
 - No GitHub, Supabase or Vercel command-line tools installed. Git for Windows can sign in to GitHub itself.
 
+- New Supabase projects give a "publishable" and a "secret" key in place of "anon" and "service_role".
+  They go in the same two variables named in SPEC.md.
+
 ## Problems
 
 - The laptop's C: drive has only 4.5 GB free. Packages and test browsers need roughly 2 GB.
+- Gemini's free plan reportedly allows only about 10 voice recordings a day (forum reports, not confirmed
+  in the official docs). Check the project's real limit at the Gemini step. Audio reuse matters.
+- Not yet confirmed: whether Gemini's voice model officially supports Urdu.
+- Vercel's free plan deploys a private repo only if the commit author is the Vercel account's owner. The
+  Git email on this laptop is not the email of the owner's Claude account, so it must be checked on GitHub.
 
 ## For me to check
 
