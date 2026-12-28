@@ -2,8 +2,8 @@
 
 ## Now
 
-Part B. Phases 7B, 8 and 9 are built and pass on the laptop. Next: push, run `python evals/run_evals.py` on the live site, put
-the result in README.md, run every browser test on the live site, then finish phase 10 (its plan, tests and
+Part B. Phases 7B, 8 and 9 are built and pass on the laptop. They are live (commit 17adaff).
+Next: run every browser test on the live site, then finish phase 10 (its plan, tests and
 src/lib/admissions/follow-up.ts exist; the database part and the page do not).
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
@@ -38,7 +38,8 @@ Phase 4, voice, in-app calls, live dashboard: built. 107 unit tests, 42 database
 laptop. The whole story runs in two windows with the real Gemini script and voice: approve, ring, accept, press 1, and
 the dashboard changes by itself. Screens compared with designs 02, 06, 07, 08, 09 and 13
 
-Phase 7, evaluations and README: built. 20 of 20 cases passed on the laptop. The live result is still to come
+Phase 7, evaluations and README: done. 20 of 20 cases passed on the live site (29 December, commit 17adaff). An earlier run
+on the laptop also passed 20 of 20
 
 Phase 7B, live voice call: built. 135 unit tests, 66 database tests, and 8 browser tests with two windows and pretend
 microphones pass on the laptop. Both sides really receive sound. Two real devices on two networks: not tested
