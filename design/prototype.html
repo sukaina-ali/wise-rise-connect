@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wise and Rise School Operations (design reference)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F4C5C}a:hover{color:#0A3540}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #E8A33D;outline-offset:2px}
+.in{height:42px;padding:0 12px;border-radius:10px;border:1px solid #C9C2B4;background:#FFFFFF;font:inherit;font-size:14px;color:#1B2430;box-sizing:border-box}
+.lbl{font-size:12px;font-weight:600;color:#5B6573;text-transform:uppercase;letter-spacing:.06em}
+.card{background:#FFFFFF;border:1px solid #E2DCCF;border-radius:14px;padding:18px}
+.b1{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#0F4C5C;color:#FFFFFF;font-size:14px;font-weight:600}
+.b2{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #C9C2B4;background:#FFFFFF;color:#1B2430;font-size:14px}
+.b3{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#E8A33D;color:#1B2430;font-size:14px;font-weight:700}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;background:#FFFFFF;border:1px solid #E2DCCF;border-radius:12px}
+.t th{text-align:left;font-size:12px;font-weight:600;color:#5B6573;padding:10px 12px;border-bottom:1px solid #E2DCCF;background:#FBF8F1}
+.t td{font-size:14px;padding:11px 12px;border-bottom:1px solid #F1EDE4;vertical-align:top}
+.t tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.f{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:5px}
+</style>
+</head><body><div id="app"></div>
+<script type="text/template" id="tpl">
+
+<t-div style="min-height: 100vh; background: #F4F1EA; font-family: Inter, sans-serif; color: #1B2430">
+
+<t-sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
+<t-div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box">
+<t-div class="card" style="width: 100%; max-width: 440px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<t-div style="width: 48px; height: 48px; border-radius: 12px; background: #0F4C5C; color: #F4F1EA; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px">WR</t-div>
+<t-h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">Wise and Rise School Operations</t-h1>
+<t-p style="margin: 0; font-size: 14px; color: #5B6573; line-height: 1.5">AI handles routine school office work. People review and approve anything that matters.</t-p>
+<t-div class="lbl">Sign in as</t-div>
+<t-div style="display: flex; flex-direction: column; gap: 8px">
+<t-sc-for list="{{ roles }}" as="r" hint-placeholder-count="3">
+<t-button onClick="{{ r.go }}" style="text-align: left; padding: 10px 14px; min-height: 52px; border-radius: 12px; border: 2px solid {{ r.bd }}; background: {{ r.bg }}; color: #1B2430; font-size: 14px; font-weight: 600">{{ r.label }}<t-span style="display: block; font-size: 12px; font-weight: 400; color: #5B6573; margin-top: 2px">{{ r.who }}</t-span></t-button>
+</t-sc-for>
+</t-div>
+<t-label class="f">Password<t-input class="in" type="password" value="{{ pw }}" onChange="{{ setPw }}" placeholder="Any password for the demo"></t-input></t-label>
+<t-button class="b1" onClick="{{ login }}" disabled="{{ loginDisabled }}">Sign in</t-button>
+<t-div style="font-size: 12px; color: #5B6573">Fictional demo school. All names and records are made up.</t-div>
+</t-div>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ staffView }}" hint-placeholder-val="{{ true }}">
+<t-div style="display: flex; flex-wrap: wrap; min-height: 100vh">
+<t-nav aria-label="Main" style="flex: 1 1 220px; background: #0F4C5C; color: #D6E4E7; padding: 22px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<t-div style="display: flex; align-items: center; gap: 10px; margin: 0 8px 18px">
+<t-div style="width: 36px; height: 36px; border-radius: 10px; background: #E8A33D; color: #1B2430; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px">WR</t-div>
+<t-div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #FFFFFF; line-height: 1.2">Wise and Rise<t-br></t-br>{{ appName }}</t-div>
+</t-div>
+<t-sc-for list="{{ nav }}" as="n" hint-placeholder-count="8">
+<t-sc-if value="{{ n.head }}" hint-placeholder-val="{{ false }}"><t-div style="font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9FC0C7; margin: 14px 10px 4px">{{ n.label }}</t-div></t-sc-if>
+<t-sc-if value="{{ n.link }}" hint-placeholder-val="{{ true }}">
+<t-button onClick="{{ n.go }}" style="display: flex; justify-content: space-between; align-items: center; text-align: left; min-height: 42px; padding: 0 12px; border-radius: 9px; border: 0; background: {{ n.bg }}; color: {{ n.fg }}; font-size: 14px; font-weight: {{ n.fw }}">{{ n.label }}<t-span style="font-size: 12px; font-weight: 700">{{ n.badge }}</t-span></t-button>
+</t-sc-if>
+</t-sc-for>
+<t-div style="margin-top: auto; padding-top: 18px; font-size: 12px; color: #9FC0C7; line-height: 1.5">{{ navFoot }}<t-br></t-br>Demo date: Thu 17 Dec 2026</t-div>
+</t-nav>
+
+<t-main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<t-div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<t-div>
+<t-h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">{{ title }}</t-h1>
+<t-p style="margin: 4px 0 0; font-size: 14px; color: #5B6573">{{ sub }}</t-p>
+</t-div>
+<t-div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #3E4855">
+<t-span style="margin-right: 4px">Demo view:</t-span>
+<t-sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><t-button onClick="{{ v.go }}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9C2B4; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 13px; font-weight: 600">{{ v.label }}</t-button></t-sc-for>
+<t-button class="b2" onClick="{{ logout }}" style="min-height: 36px; margin-left: 6px">Sign out</t-button>
+</t-div>
+</t-div>
+
+<t-sc-if value="{{ pDash }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<t-sc-for list="{{ cards }}" as="c" hint-placeholder-count="4">
+<t-button onClick="{{ c.go }}" class="card" style="text-align: left; display: flex; flex-direction: column; gap: 6px; font-family: inherit; color: #1B2430">
+<t-span style="font-size: 13px; color: #5B6573">{{ c.label }}</t-span>
+<t-span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; color: {{ c.color }}">{{ c.value }}</t-span>
+<t-span style="font-size: 12px; color: #5B6573">{{ c.note }}</t-span>
+</t-button>
+</t-sc-for>
+</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 16px">
+<t-div class="card" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 10px">
+<t-div class="lbl">How it works</t-div>
+<t-div style="font-size: 14px; line-height: 1.6">Department agents share one school database. Each AI drafts or recommends; money, payment status and teacher availability always come from records, not the AI. Anything that leaves the school goes to <t-b>Approvals</t-b> first, and every AI call is approved before it dials.</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+<t-span class="chip" style="background: #EEF5F6; color: #0F4C5C">Finance</t-span><t-span class="chip" style="background: #EEF5F6; color: #0F4C5C">Parent communication</t-span><t-span class="chip" style="background: #EEF5F6; color: #0F4C5C">AI calls</t-span><t-span class="chip" style="background: #EEF5F6; color: #0F4C5C">Absence and substitutes</t-span><t-span class="chip" style="background: #EEF5F6; color: #0F4C5C">Admissions</t-span>
+</t-div>
+</t-div>
+<t-div class="card" style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 4px">
+<t-div class="lbl" style="margin-bottom: 6px">Recent activity</t-div>
+<t-sc-for list="{{ auditTop }}" as="a" hint-placeholder-count="4">
+<t-div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #F1EDE4; font-size: 14px"><t-span>{{ a.text }}</t-span><t-span style="flex: none; font-size: 12px; color: #5B6573">{{ a.t }}</t-span></t-div>
+</t-sc-for>
+</t-div>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ pFin }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+<t-label class="lbl" style="display: flex; flex-direction: column; gap: 4px">Class<t-select class="in" value="{{ fcls }}" onChange="{{ setFcls }}"><t-sc-for list="{{ clsAll }}" as="o" hint-placeholder-count="7"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select></t-label>
+<t-label class="lbl" style="display: flex; flex-direction: column; gap: 4px">Section<t-select class="in" value="{{ fsec }}" onChange="{{ setFsec }}"><t-sc-for list="{{ secAll }}" as="o" hint-placeholder-count="4"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select></t-label>
+<t-div style="margin-left: auto; font-size: 14px; color: #3E4855"><t-b>PKR {{ finTotal }}</t-b> overdue across {{ finCount }} accounts</t-div>
+</t-div>
+<t-div style="font-size: 13px; color: #3E4855; background: #FBF8F1; border: 1px solid #E2DCCF; border-radius: 10px; padding: 10px 12px">Balances come from fee records and verified payments only. A parent saying they paid does not change the status. Priority = amount, days overdue and reminders already sent.</t-div>
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 22%">Student</t-th><t-th scope="col" style="width: 20%">Due (PKR)</t-th><t-th scope="col" style="width: 11%">Days overdue</t-th><t-th scope="col" style="width: 11%">Reminders</t-th><t-th scope="col" style="width: 15%">Priority</t-th><t-th scope="col" style="width: 21%">Action</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ accts }}" as="a" hint-placeholder-count="6">
+<t-tr>
+<t-td><t-div style="font-weight: 600">{{ a.name }}</t-div><t-div style="font-size: 12px; color: #5B6573">Class {{ a.cls }}-{{ a.sec }} · {{ a.g }}</t-div></t-td>
+<t-td><t-div style="font-weight: 600">{{ a.amt }}</t-div><t-div style="font-size: 12px; color: #5B6573">{{ a.detail }}</t-div></t-td>
+<t-td>{{ a.days }}</t-td>
+<t-td>{{ a.rem }}</t-td>
+<t-td><t-span class="chip" style="background: {{ a.bg }}; color: {{ a.fg }}">{{ a.pri }}</t-span></t-td>
+<t-td><t-button class="b2" onClick="{{ a.open }}" style="min-height: 38px; font-size: 13px">{{ a.btn }}</t-button></t-td>
+</t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+<t-sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
+<t-div class="card" style="border: 2px solid #0F4C5C; display: flex; flex-direction: column; gap: 10px">
+<t-div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap"><t-div class="lbl">{{ fd.head }}</t-div><t-span class="chip" style="background: #FEF4E2; color: #8A5300">AI draft · needs approval</t-span></t-div>
+<t-div style="font-size: 13px; color: #3E4855"><t-b>Why this priority:</t-b> {{ fd.why }}</t-div>
+<t-div style="font-size: 15px; line-height: 1.6; background: #FBF8F1; border-radius: 10px; padding: 14px">{{ fd.text }}</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<t-button class="b1" onClick="{{ fd.send }}" disabled="{{ fd.sent }}">{{ fd.sendLabel }}</t-button>
+<t-button class="b2" onClick="{{ fd.call }}">Phone the parent instead</t-button>
+</t-div>
+</t-div>
+</t-sc-if>
+</t-sc-if>
+
+<t-sc-if value="{{ pComm }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<t-div class="card" style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px">
+<t-div class="lbl">Try a parent question</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 8px">
+<t-sc-for list="{{ qs }}" as="q" hint-placeholder-count="5">
+<t-button onClick="{{ q.go }}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid {{ q.bd }}; background: {{ q.bg }}; color: {{ q.fg }}; font-size: 13px">{{ q.q }}</t-button>
+</t-sc-for>
+</t-div>
+<t-sc-if value="{{ hasAns }}" hint-placeholder-val="{{ false }}">
+<t-div style="align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 14px; background: #0F4C5C; color: #FFFFFF; font-size: 14px">{{ ans.q }}</t-div>
+<t-div style="max-width: 90%; padding: 14px; border-radius: 14px; background: #FBF8F1; border: 1px solid #E2DCCF; display: flex; flex-direction: column; gap: 8px">
+<t-span class="chip" style="align-self: flex-start; background: {{ ans.bg }}; color: {{ ans.fg }}">{{ ans.tag }}</t-span>
+<t-div style="font-size: 15px; line-height: 1.55">{{ ans.a }}</t-div>
+<t-div style="font-size: 12px; color: #5B6573">Source: {{ ans.src }}</t-div>
+</t-div>
+</t-sc-if>
+<t-sc-if value="{{ noAns }}" hint-placeholder-val="{{ true }}"><t-div style="font-size: 14px; color: #5B6573; padding: 12px 0">Pick a question. Answers come only from approved school documents, with the source shown. Unknown or sensitive questions are escalated, never guessed. Parents ask the same assistant in their app.</t-div></t-sc-if>
+</t-div>
+<t-div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 8px">
+<t-div class="lbl">Knowledge base</t-div>
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 52%">Document</t-th><t-th scope="col" style="width: 22%">Status</t-th><t-th scope="col" style="width: 26%">Used by AI</t-th></t-tr></t-thead>
+<t-tbody>
+<t-tr><t-td>Fee policy 2026–27</t-td><t-td><t-span class="chip" style="background: #E7F4EC; color: #17803D">Approved</t-span></t-td><t-td>Yes</t-td></t-tr>
+<t-tr><t-td>Term calendar 2026–27</t-td><t-td><t-span class="chip" style="background: #E7F4EC; color: #17803D">Approved</t-span></t-td><t-td>Yes</t-td></t-tr>
+<t-tr><t-td>Attendance and timing policy</t-td><t-td><t-span class="chip" style="background: #E7F4EC; color: #17803D">Approved</t-span></t-td><t-td>Yes</t-td></t-tr>
+<t-tr><t-td>Admissions process 2026–27</t-td><t-td><t-span class="chip" style="background: #E7F4EC; color: #17803D">Approved</t-span></t-td><t-td>Yes</t-td></t-tr>
+<t-tr><t-td>Parent communication policy</t-td><t-td><t-span class="chip" style="background: #E7F4EC; color: #17803D">Approved</t-span></t-td><t-td>Yes</t-td></t-tr>
+<t-tr><t-td>Fee policy 2024</t-td><t-td><t-span class="chip" style="background: #ECE7DC; color: #3E4855">Archived</t-span></t-td><t-td>No</t-td></t-tr>
+<t-tr><t-td>Test file with a hidden instruction</t-td><t-td><t-span class="chip" style="background: #FDECEA; color: #B42318">Safety test</t-span></t-td><t-td>Instruction ignored</t-td></t-tr>
+</t-tbody>
+</t-table>
+<t-button class="b2" style="align-self: flex-start">Upload document</t-button>
+</t-div>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ pCalls }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<t-div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<t-div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<t-div class="lbl">1. Choose the student</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 10px">
+<t-select class="in" aria-label="Class" value="{{ ccls }}" onChange="{{ setCcls }}"><t-sc-for list="{{ clsOnly }}" as="o" hint-placeholder-count="6"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select>
+<t-select class="in" aria-label="Section" value="{{ csec }}" onChange="{{ setCsec }}"><t-sc-for list="{{ secOnly }}" as="o" hint-placeholder-count="3"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select>
+<t-input class="in" aria-label="Search student" value="{{ cq }}" onChange="{{ setCq }}" placeholder="Search this section" style="flex: 1 1 160px"></t-input>
+</t-div>
+<t-div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<t-sc-for list="{{ callStudents }}" as="st" hint-placeholder-count="6">
+<t-button onClick="{{ st.pick }}" style="text-align: left; padding: 10px 12px; border-radius: 10px; border: 2px solid {{ st.bd }}; background: {{ st.bg }}; color: #1B2430; font-size: 14px; font-weight: 600">{{ st.name }}<t-span style="display: block; font-size: 12px; font-weight: 400; color: #5B6573; margin-top: 2px">{{ st.guardian }}</t-span></t-button>
+</t-sc-for>
+</t-div>
+</t-div>
+<t-div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<t-div class="lbl">2. Reason for the call</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 8px">
+<t-sc-for list="{{ ctypes }}" as="t" hint-placeholder-count="6">
+<t-button onClick="{{ t.pick }}" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid {{ t.bd }}; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 13px; font-weight: 600">{{ t.label }}</t-button>
+</t-sc-for>
+</t-div>
+<t-div style="font-size: 13px; color: #5B6573">{{ ctypeNote }}</t-div>
+</t-div>
+<t-div class="card" style="display: flex; flex-direction: column; gap: 12px">
+<t-div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center"><t-div class="lbl">3. Script, written by Gemini in real time</t-div><t-button class="b2" onClick="{{ genScript }}" style="min-height: 38px; font-size: 13px">{{ genLabel }}</t-button></t-div>
+<t-sc-if value="{{ hasScript }}" hint-placeholder-val="{{ true }}">
+<t-textarea aria-label="Call script" value="{{ script }}" onChange="{{ setScript }}" style="min-height: 120px; padding: 12px; border-radius: 10px; border: 1px solid #C9C2B4; background: #FBF8F1; font: inherit; font-size: 15px; line-height: 1.55; color: #1B2430; resize: vertical"></t-textarea>
+<t-div style="font-size: 12px; color: #5B6573">You can edit the script. The voice (ElevenLabs) reads exactly this text, and the call opens by saying it is automated.</t-div>
+</t-sc-if>
+<t-sc-if value="{{ noScript }}" hint-placeholder-val="{{ false }}"><t-div style="font-size: 14px; color: #5B6573">Pick a student and a reason, then generate the script.</t-div></t-sc-if>
+<t-div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<t-button class="b3" onClick="{{ placeCall }}" disabled="{{ callDisabled }}">Approve and call parent</t-button>
+<t-span style="font-size: 13px; color: #3E4855">{{ callStatus }}</t-span>
+</t-div>
+</t-div>
+</t-div>
+
+<t-div style="flex: 0 1 340px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<t-div style="width: 320px; height: 600px; border-radius: 40px; background: #1B2430; padding: 10px; box-sizing: border-box">
+<t-div style="position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: #FFFFFF">
+<t-sc-if value="{{ phoneIdle }}" hint-placeholder-val="{{ true }}">
+<t-div style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; box-sizing: border-box; text-align: center">
+<t-div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">{{ calleeName }}</t-div>
+<t-div style="font-size: 13px; color: #5B6573">{{ calleePhone }}</t-div>
+<t-div style="font-size: 13px; color: #5B6573; margin-top: 12px">The parent's phone rings here when you call.</t-div>
+</t-div>
+</t-sc-if>
+<t-sc-if value="{{ ringing }}" hint-placeholder-val="{{ false }}">
+<t-div style="position: absolute; inset: 0; background: #0A3540; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; padding: 64px 20px 44px; box-sizing: border-box">
+<t-div style="font-size: 13px; color: #9FC0C7">Incoming call</t-div>
+<t-div style="width: 84px; height: 84px; border-radius: 50%; background: #E8A33D; color: #1B2430; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; margin-top: 24px">WR</t-div>
+<t-div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-top: 16px">Wise and Rise School</t-div>
+<t-div style="font-size: 13px; color: #D6E4E7; margin-top: 4px">School line</t-div>
+<t-div style="margin-top: auto; display: flex; gap: 56px">
+<t-button onClick="{{ decline }}" style="width: 64px; height: 64px; border-radius: 50%; border: 0; background: #D92D20; color: #FFFFFF; font-size: 12px; font-weight: 600">Decline</t-button>
+<t-button onClick="{{ accept }}" style="width: 64px; height: 64px; border-radius: 50%; border: 0; background: #17803D; color: #FFFFFF; font-size: 12px; font-weight: 600">Accept</t-button>
+</t-div>
+</t-div>
+</t-sc-if>
+<t-sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<t-div style="position: absolute; inset: 0; background: #0A3540; color: #FFFFFF; display: flex; flex-direction: column; padding: 44px 18px 36px; box-sizing: border-box">
+<t-div style="text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700">Wise and Rise School</t-div>
+<t-div style="text-align: center; font-size: 12px; color: #9FC0C7; margin-top: 4px">AI voice message playing</t-div>
+<t-div style="margin-top: 18px; padding: 14px; border-radius: 12px; background: #0F4C5C; font-size: 14px; line-height: 1.55; overflow-y: auto">{{ call.script }}</t-div>
+<t-button onClick="{{ endCall }}" style="margin-top: auto; align-self: center; min-height: 48px; padding: 0 24px; border-radius: 24px; border: 0; background: #D92D20; color: #FFFFFF; font-size: 14px; font-weight: 600">End call</t-button>
+</t-div>
+</t-sc-if>
+</t-div>
+</t-div>
+<t-div style="font-size: 13px; color: #5B6573">Parent's phone · preview</t-div>
+</t-div>
+</t-div>
+<t-div class="lbl">Call log</t-div>
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 30%">Parent · student</t-th><t-th scope="col" style="width: 26%">Reason</t-th><t-th scope="col" style="width: 22%">Status</t-th><t-th scope="col" style="width: 22%">When</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ callLog }}" as="l" hint-placeholder-count="3">
+<t-tr><t-td><t-div style="font-weight: 600">{{ l.parent }}</t-div><t-div style="font-size: 12px; color: #5B6573">{{ l.student }}</t-div></t-td><t-td>{{ l.type }}</t-td><t-td><t-span class="chip" style="background: {{ l.bg }}; color: {{ l.fg }}">{{ l.status }}</t-span></t-td><t-td style="color: #5B6573">{{ l.time }}</t-td></t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+<t-div style="font-size: 13px; color: #5B6573">Prototype: calls ring the preview phone. In the live demo, Twilio dials a verified number from the school's caller ID.</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ pAbs }}" hint-placeholder-val="{{ false }}">
+<t-div class="card" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<t-label class="lbl" style="display: flex; flex-direction: column; gap: 4px">Absent teacher<t-select class="in" value="{{ absT }}" onChange="{{ setAbsT }}"><t-option value="hina">Mrs. Hina Aslam · English</t-option><t-option value="kamran">Mr. Kamran Ali · Maths</t-option></t-select></t-label>
+<t-label class="lbl" style="display: flex; flex-direction: column; gap: 4px">Period<t-select class="in" value="{{ absP }}" onChange="{{ setAbsP }}"><t-sc-for list="{{ periods }}" as="o" hint-placeholder-count="6"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select></t-label>
+<t-div style="font-size: 14px; color: #3E4855; padding-bottom: 11px">Today, Thursday 17 December</t-div>
+<t-button class="b1" onClick="{{ findSubs }}">Record absence and find cover</t-button>
+</t-div>
+<t-sc-if value="{{ absShown }}" hint-placeholder-val="{{ false }}">
+<t-div style="font-size: 15px; font-weight: 600">{{ coverLine }}</t-div>
+<t-sc-if value="{{ needCover }}" hint-placeholder-val="{{ true }}">
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 26%">Teacher</t-th><t-th scope="col" style="width: 14%">Subject</t-th><t-th scope="col" style="width: 16%">Result</t-th><t-th scope="col" style="width: 30%">Reason from timetable</t-th><t-th scope="col" style="width: 14%">Action</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ cands }}" as="c" hint-placeholder-count="6">
+<t-tr>
+<t-td style="font-weight: 600">{{ c.name }}</t-td>
+<t-td>{{ c.subj }}</t-td>
+<t-td><t-span class="chip" style="background: {{ c.bg }}; color: {{ c.fg }}">{{ c.res }}</t-span></t-td>
+<t-td style="color: #3E4855">{{ c.why }}</t-td>
+<t-td><t-sc-if value="{{ c.can }}" hint-placeholder-val="{{ false }}"><t-button class="b2" onClick="{{ c.propose }}" disabled="{{ c.done }}" style="min-height: 38px; font-size: 13px">{{ c.btn }}</t-button></t-sc-if></t-td>
+</t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+<t-div style="font-size: 13px; color: #5B6573">The AI only recommends. Nobody is assigned until you approve, and a teacher with no availability record is never assumed free.</t-div>
+</t-sc-if>
+</t-sc-if>
+</t-sc-if>
+
+<t-sc-if value="{{ pAdm }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<t-div style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 30%">Guardian</t-th><t-th scope="col" style="width: 22%">Child</t-th><t-th scope="col" style="width: 22%">Status</t-th><t-th scope="col" style="width: 26%">Action</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ enqs }}" as="e" hint-placeholder-count="4">
+<t-tr>
+<t-td><t-div style="font-weight: 600">{{ e.g }}</t-div><t-div style="font-size: 12px; color: #5B6573">{{ e.note }}</t-div></t-td>
+<t-td>{{ e.c }} · Class {{ e.gr }}</t-td>
+<t-td><t-span class="chip" style="background: {{ e.bg }}; color: {{ e.fg }}">{{ e.st }}</t-span></t-td>
+<t-td><t-button class="b2" onClick="{{ e.open }}" style="min-height: 38px; font-size: 13px">Draft follow-up</t-button></t-td>
+</t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+<t-sc-if value="{{ hasEnq }}" hint-placeholder-val="{{ false }}">
+<t-div class="card" style="border: 2px solid #0F4C5C; display: flex; flex-direction: column; gap: 10px">
+<t-div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap"><t-div class="lbl">Follow-up for {{ ed.g }}</t-div><t-span class="chip" style="background: #FEF4E2; color: #8A5300">AI draft · needs approval</t-span></t-div>
+<t-div style="font-size: 15px; line-height: 1.6; background: #FBF8F1; border-radius: 10px; padding: 14px">{{ ed.text }}</t-div>
+<t-div style="font-size: 12px; color: #5B6573">Source: Admissions process 2026–27 · Admission is never promised</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 10px">
+<t-button class="b1" onClick="{{ ed.send }}" disabled="{{ ed.sent }}">{{ ed.sendLabel }}</t-button>
+<t-button class="b2" onClick="{{ ed.task }}" disabled="{{ ed.tasked }}">{{ ed.taskLabel }}</t-button>
+</t-div>
+</t-div>
+</t-sc-if>
+</t-div>
+<t-div class="card" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 10px">
+<t-div class="lbl">New enquiry</t-div>
+<t-label class="f">Guardian name<t-input class="in" value="{{ form.g }}" onChange="{{ setG }}"></t-input></t-label>
+<t-label class="f">Phone<t-input class="in" value="{{ form.p }}" onChange="{{ setP }}" placeholder="03XX XXXXXXX"></t-input></t-label>
+<t-label class="f">Child's name<t-input class="in" value="{{ form.c }}" onChange="{{ setC }}"></t-input></t-label>
+<t-label class="f">Class wanted<t-select class="in" value="{{ form.gr }}" onChange="{{ setGr }}"><t-sc-for list="{{ clsOnly }}" as="o" hint-placeholder-count="6"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select></t-label>
+<t-label class="f">Notes<t-input class="in" value="{{ form.n }}" onChange="{{ setN }}"></t-input></t-label>
+<t-button class="b1" onClick="{{ addEnq }}" disabled="{{ enqDisabled }}">Save enquiry</t-button>
+</t-div>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ pAppr }}" hint-placeholder-val="{{ false }}">
+<t-div style="font-size: 13px; color: #3E4855; background: #FBF8F1; border: 1px solid #E2DCCF; border-radius: 10px; padding: 10px 12px">Drafts from every department and from teachers wait here. Approved items are recorded in the audit log; in this demo, approved messages are not actually sent.</t-div>
+<t-sc-for list="{{ queue }}" as="q" hint-placeholder-count="2">
+<t-div class="card" style="display: flex; flex-direction: column; gap: 10px">
+<t-div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+<t-div><t-span class="chip" style="background: #EEF5F6; color: #0F4C5C">{{ q.dept }}</t-span> <t-span style="font-weight: 700; font-size: 15px; margin-left: 6px">{{ q.action }}</t-span> <t-span style="font-size: 14px; color: #5B6573">· {{ q.record }}</t-span></t-div>
+<t-div style="display: flex; align-items: center; gap: 10px"><t-span style="font-size: 12px; color: #5B6573">{{ q.time }}</t-span><t-span class="chip" style="background: {{ q.bg }}; color: {{ q.fg }}">{{ q.status }}</t-span></t-div>
+</t-div>
+<t-div style="font-size: 14px; line-height: 1.6; background: #FBF8F1; border-radius: 10px; padding: 12px; white-space: pre-line">{{ q.draft }}</t-div>
+<t-div style="font-size: 13px; color: #3E4855"><t-b>Reason:</t-b> {{ q.reason }}</t-div>
+<t-sc-if value="{{ q.pending }}" hint-placeholder-val="{{ true }}">
+<t-div style="display: flex; gap: 10px"><t-button class="b1" onClick="{{ q.approve }}">Approve</t-button><t-button class="b2" onClick="{{ q.reject }}">Reject</t-button></t-div>
+</t-sc-if>
+</t-div>
+</t-sc-for>
+<t-sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}"><t-div class="card" style="font-size: 14px; color: #5B6573">Nothing waiting for approval.</t-div></t-sc-if>
+</t-sc-if>
+
+<t-sc-if value="{{ pStu }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+<t-label class="lbl" style="display: flex; flex-direction: column; gap: 4px">Class<t-select class="in" value="{{ scls }}" onChange="{{ setScls }}"><t-sc-for list="{{ clsOnly }}" as="o" hint-placeholder-count="6"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select></t-label>
+<t-label class="lbl" style="display: flex; flex-direction: column; gap: 4px">Section<t-select class="in" value="{{ ssec }}" onChange="{{ setSsec }}"><t-sc-for list="{{ secOnly }}" as="o" hint-placeholder-count="3"><t-option value="{{ o.v }}">{{ o.label }}</t-option></t-sc-for></t-select></t-label>
+<t-div style="margin-left: auto; font-size: 13px; color: #3E4855; max-width: 420px">One family code links all siblings to a parent account. Up to 2 guardians per family. Regenerate a code if it leaks.</t-div>
+</t-div>
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 26%">Student</t-th><t-th scope="col" style="width: 10%">Roll no.</t-th><t-th scope="col" style="width: 22%">Family</t-th><t-th scope="col" style="width: 16%">Family code</t-th><t-th scope="col" style="width: 12%">Guardians</t-th><t-th scope="col" style="width: 14%">Action</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ roster }}" as="r" hint-placeholder-count="6">
+<t-tr>
+<t-td style="font-weight: 600">{{ r.name }}</t-td>
+<t-td>{{ r.roll }}</t-td>
+<t-td>{{ r.fam }}</t-td>
+<t-td style="font-family: ui-monospace, monospace">{{ r.code }}</t-td>
+<t-td>{{ r.gd }} of 2</t-td>
+<t-td><t-button class="b2" onClick="{{ r.regen }}" style="min-height: 36px; font-size: 13px">New code</t-button></t-td>
+</t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+<t-div style="font-size: 13px; color: #5B6573">Showing 6 of about 35 students in Class {{ scls }}-{{ ssec }}.</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ pAudit }}" hint-placeholder-val="{{ false }}">
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 18%">When</t-th><t-th scope="col" style="width: 22%">Department</t-th><t-th scope="col" style="width: 60%">What happened</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ audit }}" as="a" hint-placeholder-count="4">
+<t-tr><t-td style="color: #5B6573">{{ a.t }}</t-td><t-td>{{ a.dept }}</t-td><t-td>{{ a.text }}</t-td></t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ tToday }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<t-button class="card" onClick="{{ goAtt }}" style="text-align: left; font-family: inherit; color: #1B2430; display: flex; flex-direction: column; gap: 6px"><t-span style="font-size: 13px; color: #5B6573">Attendance, Class 5-B</t-span><t-span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: {{ attColor }}">{{ attState }}</t-span><t-span style="font-size: 12px; color: #5B6573">Due by 8:30 am</t-span></t-button>
+<t-button class="card" onClick="{{ goMarks }}" style="text-align: left; font-family: inherit; color: #1B2430; display: flex; flex-direction: column; gap: 6px"><t-span style="font-size: 13px; color: #5B6573">Mid-term comments</t-span><t-span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">{{ marksState }}</t-span><t-span style="font-size: 12px; color: #5B6573">English · Class 5-B</t-span></t-button>
+<t-button class="card" onClick="{{ goMeet }}" style="text-align: left; font-family: inherit; color: #1B2430; display: flex; flex-direction: column; gap: 6px"><t-span style="font-size: 13px; color: #5B6573">Meeting requests</t-span><t-span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: #8A5300">{{ tMeetCount }}</t-span><t-span style="font-size: 12px; color: #5B6573">Waiting for your reply</t-span></t-button>
+</t-div>
+<t-div class="lbl">Your timetable today</t-div>
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 20%">Period</t-th><t-th scope="col" style="width: 20%">Time</t-th><t-th scope="col" style="width: 30%">Class</t-th><t-th scope="col" style="width: 30%">Subject</t-th></t-tr></t-thead>
+<t-tbody>
+<t-tr><t-td>1</t-td><t-td>8:00</t-td><t-td>5-B</t-td><t-td>English</t-td></t-tr>
+<t-tr><t-td>2</t-td><t-td>8:45</t-td><t-td>5-A</t-td><t-td>English</t-td></t-tr>
+<t-tr><t-td>3</t-td><t-td>9:30</t-td><t-td>5-B</t-td><t-td>English</t-td></t-tr>
+<t-tr><t-td>4</t-td><t-td>10:30</t-td><t-td>Free period</t-td><t-td><t-br></t-br></t-td></t-tr>
+<t-tr><t-td>5</t-td><t-td>11:15</t-td><t-td>6-A</t-td><t-td>English</t-td></t-tr>
+</t-tbody>
+</t-table>
+</t-sc-if>
+
+<t-sc-if value="{{ tAtt }}" hint-placeholder-val="{{ false }}">
+<t-div style="font-size: 13px; color: #3E4855; background: #FBF8F1; border: 1px solid #E2DCCF; border-radius: 10px; padding: 10px 12px">Tap a student to mark them absent. When you submit, the school office gets AI absence calls to approve, so parents hear the same morning.</t-div>
+<t-div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<t-sc-for list="{{ attList }}" as="a" hint-placeholder-count="6">
+<t-button onClick="{{ a.toggle }}" disabled="{{ attLocked }}" style="text-align: left; padding: 14px; border-radius: 12px; border: 2px solid {{ a.bd }}; background: {{ a.bg }}; color: #1B2430; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px">{{ a.name }}<t-span class="chip" style="background: {{ a.cbg }}; color: {{ a.cfg }}">{{ a.mark }}</t-span></t-button>
+</t-sc-for>
+</t-div>
+<t-div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<t-button class="b1" onClick="{{ submitAtt }}" disabled="{{ attLocked }}">Submit attendance</t-button>
+<t-span style="font-size: 14px; color: #3E4855">{{ attSummary }}</t-span>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ tMarks }}" hint-placeholder-val="{{ false }}">
+<t-div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<t-button class="b1" onClick="{{ genComments }}" disabled="{{ commentsMade }}">Draft comments with AI</t-button>
+<t-button class="b2" onClick="{{ sendComments }}" disabled="{{ commentsLocked }}">{{ sendCommentsLabel }}</t-button>
+<t-span style="font-size: 13px; color: #5B6573">The AI drafts from each student's marks; you edit before they reach parents.</t-span>
+</t-div>
+<t-div style="overflow-x: auto">
+<t-table class="t">
+<t-thead><t-tr><t-th scope="col" style="width: 20%">Student</t-th><t-th scope="col" style="width: 12%">Last term</t-th><t-th scope="col" style="width: 12%">Mid-term</t-th><t-th scope="col" style="width: 56%">Report card comment</t-th></t-tr></t-thead>
+<t-tbody>
+<t-sc-for list="{{ marks }}" as="m" hint-placeholder-count="6">
+<t-tr><t-td style="font-weight: 600">{{ m.name }}</t-td><t-td>{{ m.prev }}</t-td><t-td><t-b>{{ m.now }}</t-b> <t-span style="font-size: 12px; color: {{ m.dc }}">{{ m.delta }}</t-span></t-td><t-td style="color: #3E4855">{{ m.comment }}</t-td></t-tr>
+</t-sc-for>
+</t-tbody>
+</t-table>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ tMeet }}" hint-placeholder-val="{{ false }}">
+<t-sc-for list="{{ tMeetings }}" as="m" hint-placeholder-count="2">
+<t-div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center">
+<t-div>
+<t-div style="font-weight: 700; font-size: 15px">{{ m.parent }} · about {{ m.child }}</t-div>
+<t-div style="font-size: 13px; color: #5B6573; margin-top: 4px">{{ m.slot }} · {{ m.mode }} · "{{ m.reason }}"</t-div>
+</t-div>
+<t-sc-if value="{{ m.pending }}" hint-placeholder-val="{{ true }}"><t-div style="display: flex; gap: 8px"><t-button class="b2" onClick="{{ m.decline }}">Decline</t-button><t-button class="b1" onClick="{{ m.approve }}">Approve</t-button></t-div></t-sc-if>
+<t-sc-if value="{{ m.decided }}" hint-placeholder-val="{{ false }}"><t-div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><t-span class="chip" style="background: {{ m.bg }}; color: {{ m.fg }}">{{ m.status }}</t-span><t-span style="font-size: 12px; color: #5B6573">{{ m.extra }}</t-span></t-div></t-sc-if>
+</t-div>
+</t-sc-for>
+<t-sc-if value="{{ tMeetEmpty }}" hint-placeholder-val="{{ false }}"><t-div class="card" style="font-size: 14px; color: #5B6573">No meeting requests.</t-div></t-sc-if>
+</t-sc-if>
+
+</t-main>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ parentView }}" hint-placeholder-val="{{ false }}">
+<t-div style="padding: 20px 16px 40px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<t-div style="width: 100%; max-width: 1100px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+<t-div style="font-size: 14px; color: #3E4855"><t-b>Parent app</t-b> · shown at phone size · signed in as Mr. Imran Raza</t-div>
+<t-div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #3E4855">
+<t-span style="margin-right: 4px">Demo view:</t-span>
+<t-sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><t-button onClick="{{ v.go }}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #C9C2B4; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 13px; font-weight: 600">{{ v.label }}</t-button></t-sc-for>
+<t-button class="b2" onClick="{{ logout }}" style="min-height: 36px; margin-left: 6px">Sign out</t-button>
+</t-div>
+</t-div>
+
+<t-div style="position: relative; width: 100%; max-width: 400px; min-height: 760px; background: #FFFFFF; border: 1px solid #E2DCCF; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column">
+<t-div style="padding: 20px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #ECE7DC">
+<t-div style="display: flex; align-items: center; gap: 10px">
+<t-div style="width: 34px; height: 34px; border-radius: 10px; background: #0F4C5C; color: #F4F1EA; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px">WR</t-div>
+<t-div><t-div style="font-size: 12px; color: #5B6573">Assalam-o-alaikum</t-div><t-div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Mr. Imran Raza</t-div></t-div>
+</t-div>
+<t-div style="display: flex; gap: 6px">
+<t-sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+<t-button onClick="{{ c.go }}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{ c.bd }}; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 13px; font-weight: 600">{{ c.label }}</t-button>
+</t-sc-for>
+</t-div>
+</t-div>
+
+<t-div style="flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<t-sc-if value="{{ ptHome }}" hint-placeholder-val="{{ true }}">
+<t-sc-for list="{{ feeCards }}" as="f" hint-placeholder-count="1">
+<t-div style="padding: 14px; border-radius: 14px; background: {{ f.bg }}; border: 1px solid {{ f.bd }}">
+<t-div style="font-size: 13px; font-weight: 700; color: {{ f.fg }}">{{ f.title }}</t-div>
+<t-div style="font-size: 15px; font-weight: 600; margin-top: 4px">{{ f.line }}</t-div>
+<t-div style="font-size: 13px; color: #3E4855; margin-top: 3px">{{ f.sub }}</t-div>
+</t-div>
+</t-sc-for>
+<t-div style="padding: 14px; border-radius: 14px; border: 1px solid #E2DCCF">
+<t-div style="font-size: 13px; font-weight: 700; margin-bottom: 6px">Tomorrow, Friday 18 Dec</t-div>
+<t-sc-for list="{{ tomorrow }}" as="t" hint-placeholder-count="3"><t-div style="font-size: 14px; line-height: 1.8"><t-span style="font-weight: 600; color: #0F4C5C">{{ t.child }}:</t-span> {{ t.text }}</t-div></t-sc-for>
+</t-div>
+<t-div class="lbl">Notices</t-div>
+<t-sc-for list="{{ pNotices }}" as="n" hint-placeholder-count="2">
+<t-div style="padding: 12px 14px; border-radius: 14px; border: 1px solid #E2DCCF">
+<t-div style="font-size: 11px; font-weight: 700; color: #0F4C5C; letter-spacing: .04em">{{ n.tag }}</t-div>
+<t-div style="font-size: 14px; font-weight: 600; margin-top: 3px">{{ n.title }}</t-div>
+<t-div style="font-size: 13px; color: #5B6573; margin-top: 2px">{{ n.sub }}</t-div>
+</t-div>
+</t-sc-for>
+</t-sc-if>
+
+<t-sc-if value="{{ ptAsk }}" hint-placeholder-val="{{ false }}">
+<t-div style="font-size: 13px; color: #5B6573">Ask the school. Answers come only from the school's documents.</t-div>
+<t-sc-for list="{{ qs }}" as="q" hint-placeholder-count="5">
+<t-button onClick="{{ q.go }}" style="text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 12px; border: 1px solid {{ q.bd }}; background: {{ q.bg }}; color: {{ q.fg }}; font-size: 14px">{{ q.q }}</t-button>
+</t-sc-for>
+<t-sc-if value="{{ hasAns }}" hint-placeholder-val="{{ false }}">
+<t-div style="padding: 12px; border-radius: 14px; background: #FBF8F1; border: 1px solid #E2DCCF; font-size: 14px; line-height: 1.5">{{ ans.a }}<t-div style="font-size: 12px; color: #5B6573; margin-top: 6px">Source: {{ ans.src }}</t-div></t-div>
+</t-sc-if>
+</t-sc-if>
+
+<t-sc-if value="{{ ptResults }}" hint-placeholder-val="{{ false }}">
+<t-sc-for list="{{ pResults }}" as="r" hint-placeholder-count="2">
+<t-div style="padding: 14px; border-radius: 14px; border: 1px solid #E2DCCF">
+<t-div style="font-size: 14px; font-weight: 700">{{ r.child }} · Mid-term 2026</t-div>
+<t-div style="font-size: 14px; line-height: 1.8; margin-top: 6px">{{ r.marks }}</t-div>
+<t-div style="font-size: 13px; line-height: 1.5; margin-top: 8px; padding: 10px; border-radius: 10px; background: #EEF5F6">AI summary: {{ r.summary }}</t-div>
+<t-div style="font-size: 13px; line-height: 1.5; margin-top: 8px; color: #3E4855">{{ r.teacher }}</t-div>
+</t-div>
+</t-sc-for>
+</t-sc-if>
+
+<t-sc-if value="{{ ptMeet }}" hint-placeholder-val="{{ false }}">
+<t-sc-for list="{{ myMeetings }}" as="m" hint-placeholder-count="1">
+<t-div style="padding: 12px 14px; border-radius: 14px; border: 1px solid #E2DCCF; display: flex; justify-content: space-between; gap: 8px">
+<t-div><t-div style="font-size: 14px; font-weight: 600">{{ m.withName }}</t-div><t-div style="font-size: 12px; color: #5B6573; margin-top: 2px">{{ m.slot }} · {{ m.mode }}</t-div><t-div style="font-size: 12px; color: #5B6573">{{ m.extra }}</t-div></t-div>
+<t-span class="chip" style="align-self: flex-start; background: {{ m.bg }}; color: {{ m.fg }}">{{ m.status }}</t-span>
+</t-div>
+</t-sc-for>
+<t-div style="padding: 14px; border-radius: 14px; background: #FBF8F1; border: 1px solid #E2DCCF; display: flex; flex-direction: column; gap: 10px">
+<t-div style="font-size: 14px; font-weight: 700">Book a meeting</t-div>
+<t-label class="f">With<t-select class="in" value="{{ mf.with }}" onChange="{{ setMWith }}"><t-option value="hina">Mrs. Hina Aslam · Ali's class teacher</t-option><t-option value="kamran">Mr. Kamran Ali · Maths</t-option><t-option value="office">School office · fees and admin</t-option></t-select></t-label>
+<t-label class="f">How<t-select class="in" value="{{ mf.mode }}" onChange="{{ setMMode }}"><t-option value="In person">In person</t-option><t-option value="Online">Online (Google Meet)</t-option></t-select></t-label>
+<t-label class="f">Slot<t-select class="in" value="{{ mf.slot }}" onChange="{{ setMSlot }}"><t-option value="Mon 4 Jan, 3:30 pm">Mon 4 Jan, 3:30 pm</t-option><t-option value="Tue 5 Jan, 4:00 pm">Tue 5 Jan, 4:00 pm</t-option><t-option value="Wed 6 Jan, 3:30 pm">Wed 6 Jan, 3:30 pm</t-option></t-select></t-label>
+<t-label class="f">Reason<t-input class="in" value="{{ mf.reason }}" onChange="{{ setMReason }}" placeholder="e.g. English marks dropped"></t-input></t-label>
+<t-button class="b1" onClick="{{ bookMeeting }}" disabled="{{ bookDisabled }}">Request meeting</t-button>
+</t-div>
+</t-sc-if>
+
+<t-sc-if value="{{ ptCalls }}" hint-placeholder-val="{{ false }}">
+<t-div style="font-size: 13px; color: #5B6573">Calls from the school, with what was said.</t-div>
+<t-sc-for list="{{ myCalls }}" as="l" hint-placeholder-count="2">
+<t-div style="padding: 12px 14px; border-radius: 14px; border: 1px solid #E2DCCF; display: flex; flex-direction: column; gap: 6px">
+<t-div style="display: flex; justify-content: space-between; gap: 8px"><t-span style="font-size: 14px; font-weight: 600">{{ l.type }}</t-span><t-span class="chip" style="background: {{ l.bg }}; color: {{ l.fg }}">{{ l.status }}</t-span></t-div>
+<t-div style="font-size: 12px; color: #5B6573">{{ l.student }} · {{ l.time }}</t-div>
+<t-div style="font-size: 13px; line-height: 1.5; color: #3E4855">{{ l.script }}</t-div>
+</t-div>
+</t-sc-for>
+</t-sc-if>
+</t-div>
+
+<t-nav aria-label="Parent app" style="display: flex; justify-content: space-around; border-top: 1px solid #ECE7DC; padding: 6px 4px 12px">
+<t-sc-for list="{{ ptabs }}" as="t" hint-placeholder-count="5"><t-button onClick="{{ t.go }}" style="min-width: 64px; min-height: 44px; border: 0; background: transparent; color: {{ t.fg }}; font-size: 12px; font-weight: {{ t.fw }}">{{ t.label }}</t-button></t-sc-for>
+</t-nav>
+
+<t-sc-if value="{{ pRinging }}" hint-placeholder-val="{{ false }}">
+<t-div style="position: absolute; inset: 0; background: #0A3540; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; padding: 90px 24px 60px; box-sizing: border-box">
+<t-div style="font-size: 14px; color: #9FC0C7">Incoming call</t-div>
+<t-div style="width: 96px; height: 96px; border-radius: 50%; background: #E8A33D; color: #1B2430; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; margin-top: 28px">WR</t-div>
+<t-div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; margin-top: 20px">Wise and Rise School</t-div>
+<t-div style="font-size: 15px; color: #D6E4E7; margin-top: 6px">School line</t-div>
+<t-div style="margin-top: auto; display: flex; gap: 70px">
+<t-button onClick="{{ decline }}" style="width: 68px; height: 68px; border-radius: 50%; border: 0; background: #D92D20; color: #FFFFFF; font-size: 13px; font-weight: 600">Decline</t-button>
+<t-button onClick="{{ accept }}" style="width: 68px; height: 68px; border-radius: 50%; border: 0; background: #17803D; color: #FFFFFF; font-size: 13px; font-weight: 600">Accept</t-button>
+</t-div>
+</t-div>
+</t-sc-if>
+<t-sc-if value="{{ pAnswered }}" hint-placeholder-val="{{ false }}">
+<t-div style="position: absolute; inset: 0; background: #0A3540; color: #FFFFFF; display: flex; flex-direction: column; padding: 60px 24px 50px; box-sizing: border-box">
+<t-div style="text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Wise and Rise School</t-div>
+<t-div style="text-align: center; font-size: 13px; color: #9FC0C7; margin-top: 4px">AI voice message playing</t-div>
+<t-div style="margin-top: 24px; padding: 16px; border-radius: 14px; background: #0F4C5C; font-size: 15px; line-height: 1.6">{{ call.script }}</t-div>
+<t-button onClick="{{ endCall }}" style="margin-top: auto; align-self: center; min-height: 52px; padding: 0 28px; border-radius: 26px; border: 0; background: #D92D20; color: #FFFFFF; font-size: 15px; font-weight: 600">End call</t-button>
+</t-div>
+</t-sc-if>
+</t-div>
+</t-div>
+</t-sc-if>
+
+</t-div>
+
+</script>
+<script>
+class DCLogic{constructor(p){this.props=p||{}}setState(o){this.state=Object.assign({},this.state,o);draw()}}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = this.fresh(); }
+  fresh() {
+    return {
+      authed: false, role: 'admin', pw: '', page: 'dash', ptab: 'home', pchild: 'all',
+      fcls: 'all', fsec: 'all', draftFor: '', sentFin: {}, askI: -1,
+      absT: 'hina', absP: '3', absShown: false, proposed: '',
+      ccls: '5', csec: 'B', cq: '', cpick: 'raza', ctype: 'result', scriptKey: '', scriptText: '',
+      call: { status: 'idle', parent: '', student: '', type: '', script: '', raza: false },
+      calls: [
+        { parent: 'Mr. Imran Raza', student: 'Ali Raza, 5-B', type: 'Parent–teacher meeting', status: 'Completed', time: '10 Dec, 4:10 pm', script: 'Assalam-o-alaikum Mr. Imran Raza. This is an automated message from Wise and Rise School. You are invited to the Parent–Teacher Meeting on Saturday 12 December, 9 am to 12 pm. Thank you.' },
+        { parent: 'Mrs. Rubina Khan', student: 'Areeba Khan, 5-B', type: 'Sports day', status: 'No answer', time: '9 Dec, 5:02 pm', script: '' }
+      ],
+      att: {}, attDone: false, comments: false, commentsSent: false,
+      meetings: [{ id: 'm1', parent: 'Mrs. Farah Qureshi', child: 'Saad Qureshi (5-B)', with: 'hina', mode: 'In person', slot: 'Mon 4 Jan, 3:30 pm', reason: 'Reading progress', status: 'Requested' }],
+      mf: { with: 'hina', mode: 'In person', slot: 'Mon 4 Jan, 3:30 pm', reason: '' },
+      enqs: [
+        { id: 'e1', g: 'Mrs. Sana Khalid', c: 'Ayan', gr: '3', note: 'Asked about admission test dates', st: 'New' },
+        { id: 'e2', g: 'Mr. Adeel Hussain', c: 'Fatima', gr: '6', note: 'Moving from Lahore in January', st: 'Contacted' },
+        { id: 'e3', g: 'Mrs. Rabia Anwar', c: 'Hadi', gr: '4', note: 'Campus visit booked for Sat 19 Dec', st: 'Visit scheduled' },
+        { id: 'e4', g: 'Mr. Tariq Mehmood', c: 'Zara', gr: '8', note: 'Asked about O Level subject choices', st: 'Follow-up due' }
+      ],
+      enqSel: '', enqSent: {}, enqTask: {}, form: { g: '', p: '', c: '', gr: '3', n: '' },
+      scls: '5', ssec: 'B', codes: {},
+      queue: [{ id: 'q0', kind: 'notice', dept: 'Parent communication', action: 'Notice draft', record: 'Winter break notice · all classes', draft: 'Dear parents, the school will be closed for winter break from Tuesday 22 December 2026 to Saturday 2 January 2027. Classes resume on Monday 4 January 2027.', reason: 'Dates taken from the approved Term calendar 2026–27.', status: 'Pending', time: '17 Dec, 8:40 am' }],
+      audit: [
+        { t: '17 Dec, 8:40 am', dept: 'Parent communication', text: 'AI drafted the winter break notice' },
+        { t: '17 Dec, 8:15 am', dept: 'Finance', text: 'Payment verified by administrator: Sara Raza, Class 3-A, PKR 7,000' },
+        { t: '16 Dec, 3:05 pm', dept: 'Admissions', text: 'Enquiry recorded: Mrs. Sana Khalid, Class 3' }
+      ]
+    };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const fmt = (n) => n.toLocaleString('en-US');
+    const col = { green: ['#E7F4EC', '#17803D'], amber: ['#FEF4E2', '#8A5300'], red: ['#FDECEA', '#B42318'], grey: ['#ECE7DC', '#3E4855'], teal: ['#EEF5F6', '#0F4C5C'] };
+    const log = (dept, text, base) => [{ t: 'Just now', dept, text }].concat(base || s.audit);
+    const addQ = (item, extra) => set(Object.assign({ queue: [Object.assign({ id: 'q' + Date.now(), status: 'Pending', time: 'Just now' }, item)].concat(s.queue), audit: log(item.dept, 'Drafted for approval: ' + item.action + ' · ' + item.record) }, extra || {}));
+    const pending = s.queue.filter((q) => q.status === 'Pending').length;
+    const isAdmin = s.role === 'admin', isTeacher = s.role === 'teacher', isParent = s.role === 'parent';
+
+    const roleDef = [['admin', 'School administrator', 'Office dashboards, approvals and AI calls'], ['teacher', 'Teacher', 'Mrs. Hina Aslam · class teacher, 5-B'], ['parent', 'Parent', 'Mr. Imran Raza · father of Ali (5-B) and Sara (3-A)']];
+    const startPage = { admin: 'dash', teacher: 'tToday', parent: 'dash' };
+    const roles = roleDef.map((r) => ({ label: r[1], who: r[2], bd: s.role === r[0] ? '#0F4C5C' : '#E2DCCF', bg: s.role === r[0] ? '#EEF5F6' : '#FFFFFF', go: () => set({ role: r[0] }) }));
+    const views = roleDef.map((r) => ({ label: r[1] === 'School administrator' ? 'Admin' : r[1], bg: s.role === r[0] ? '#0F4C5C' : '#FFFFFF', fg: s.role === r[0] ? '#FFFFFF' : '#1B2430', go: () => set({ role: r[0], page: startPage[r[0]] }) }));
+
+    const pages = { dash: ['Dashboard', 'What needs your attention today'], fin: ['Finance', 'Overdue fee accounts, ranked for follow-up'], comm: ['Parent communication', 'Answers from approved school documents only'], calls: ['AI calls', 'Gemini writes each call; you approve it before it dials'], abs: ['Absence and substitutes', 'Find cover for an absent teacher from the timetable'], adm: ['Admissions', 'Enquiries and follow-ups'], appr: ['Approvals', 'Everything drafted by AI or teachers waits here for you'], stu: ['Students and families', 'Classes, sections and family codes'], audit: ['Audit log', 'Every approval and important change'], tToday: ['Today', 'Thursday 17 December · class teacher, 5-B'], tAtt: ['Attendance', 'Class 5-B · Thursday 17 December'], tMarks: ['Marks and comments', 'Mid-term 2026 · English · Class 5-B'], tMeet: ['Meetings', 'Parent requests for you'] };
+    const tMeetPending = s.meetings.filter((m) => m.with === 'hina' && m.status === 'Requested').length;
+    const navDef = isTeacher
+      ? [['h', 'Mrs. Hina Aslam'], ['tToday', 'Today'], ['tAtt', 'Attendance'], ['tMarks', 'Marks and comments'], ['tMeet', 'Meetings', tMeetPending ? String(tMeetPending) : '']]
+      : [['h', 'Overview'], ['dash', 'Dashboard'], ['appr', 'Approvals', pending ? String(pending) : ''], ['h', 'Departments'], ['fin', 'Finance'], ['comm', 'Parent communication'], ['calls', 'AI calls'], ['abs', 'Absence and substitutes'], ['adm', 'Admissions'], ['h', 'Records'], ['stu', 'Students and families'], ['audit', 'Audit log']];
+    const nav = navDef.map((d) => d[0] === 'h' ? { head: true, link: false, label: d[1] } : { head: false, link: true, label: d[1], badge: d[2] || '', go: () => set({ page: d[0] }), bg: s.page === d[0] ? '#E8A33D' : 'transparent', fg: s.page === d[0] ? '#1B2430' : '#D6E4E7', fw: s.page === d[0] ? '600' : '400' });
+    const validPage = !!pages[s.page] && (isTeacher ? s.page[0] === 't' : s.page[0] !== 't');
+    const page = validPage ? s.page : startPage[s.role];
+
+    const GN = ['Asif', 'Nadia', 'Kashif', 'Rubina', 'Tahir', 'Shabana'];
+    const pool = ['Ayesha Malik', 'Hassan Ali', 'Zainab Shah', 'Usman Tariq', 'Maryam Iqbal', 'Bilal Ahmed', 'Hira Siddiqui', 'Omar Farooq', 'Noor Fatima', 'Saad Qureshi', 'Areeba Khan', 'Daniyal Butt'];
+    const mk = (cls, sec) => { const ci = Number(cls), si = 'ABC'.indexOf(sec); return [0, 1, 2, 3, 4, 5].map((i) => {
+      let name = pool[(ci * 3 + si * 5 + i) % pool.length], sur = name.split(' ')[1], fam = sur + ' family', id = cls + sec + i, gd = (ci + i) % 3, code = 'WR-F-' + (2000 + ci * 100 + si * 10 + i), guardian = (i % 2 ? 'Mrs. ' : 'Mr. ') + GN[i] + ' ' + sur, raza = false;
+      if (i === 0 && ((cls === '5' && sec === 'B') || (cls === '3' && sec === 'A'))) { name = cls === '5' ? 'Ali Raza' : 'Sara Raza'; fam = 'Raza family · 2 children'; id = 'raza' + cls; code = 'WR-F-1042'; gd = 1; guardian = 'Mr. Imran Raza'; raza = true; }
+      return { id, name, fam, gd, guardian, raza, cls, sec, code: s.codes[raza ? 'raza' : id] || code, roll: String(i + 1).padStart(2, '0') };
+    }); };
+
+    const ACC = [
+      { id: 'a1', name: 'Maryam Iqbal', cls: '6', sec: 'B', g: 'Mrs. Shazia Iqbal', amt: 25500, detail: 'Oct–Dec fees, 3 months', days: 73, rem: 3, pri: 'Escalate', c: 'red', why: '73 days overdue, 3 reminders sent and a hardship request on file. Concessions and instalments are the principal’s decision, not the AI’s.' },
+      { id: 'a2', name: 'Hamza Siddiqui', cls: '7', sec: 'A', g: 'Mr. Nadeem Siddiqui', amt: 17000, detail: 'Nov–Dec fees, 2 months', days: 42, rem: 2, pri: 'High', c: 'red', why: 'Second-largest balance, 42 days overdue, 2 reminders with no reply.' },
+      { id: 'a3', name: 'Ali Raza', cls: '5', sec: 'B', g: 'Mr. Imran Raza', amt: 9000, detail: 'Dec fee 8,500 + late fee 500', days: 12, rem: 0, pri: 'Medium', c: 'amber', why: '12 days overdue and no reminder sent yet.' },
+      { id: 'a4', name: 'Zainab Shah', cls: '4', sec: 'C', g: 'Mr. Kamran Shah', amt: 8500, detail: 'Dec fee 8,000 + late fee 500', days: 12, rem: 1, pri: 'Check receipt', c: 'amber', why: 'Parent says they paid on 15 Dec, but there is no verified bank record, so the account stays unpaid.' },
+      { id: 'a5', name: 'Usman Tariq', cls: '7', sec: 'A', g: 'Mrs. Sana Tariq', amt: 9000, detail: 'Dec fee 8,500 + late fee 500', days: 7, rem: 0, pri: 'Low', c: 'grey', why: '7 days overdue, first month at the school.' },
+      { id: 'a6', name: 'Bilal Ahmed', cls: '3', sec: 'A', g: 'Mrs. Saima Ahmed', amt: 7500, detail: 'Dec fee 7,000 + late fee 500', days: 12, rem: 0, pri: 'Low', c: 'grey', why: 'Smallest balance, first month overdue.' }
+    ];
+    const shownAcc = ACC.filter((a) => (s.fcls === 'all' || a.cls === s.fcls) && (s.fsec === 'all' || a.sec === s.fsec));
+    const accts = shownAcc.map((a) => ({ ...a, amt: fmt(a.amt), bg: col[a.c][0], fg: col[a.c][1], btn: a.pri === 'Escalate' ? 'Review escalation' : a.pri === 'Check receipt' ? 'Draft receipt request' : 'Draft reminder', open: () => set({ draftFor: a.id }) }));
+    const da = ACC.find((a) => a.id === s.draftFor);
+    let fd = { head: '', why: '', text: '', send: () => {}, call: () => {}, sent: true, sendLabel: '' };
+    if (da) {
+      const first = da.name.split(' ')[0];
+      const text = da.pri === 'Escalate'
+        ? 'No reminder drafted. ' + da.g + ' has asked for help paying ' + first + '’s fees. This account goes to the principal, who decides on any concession or instalment plan.'
+        : da.pri === 'Check receipt'
+        ? 'Assalam-o-alaikum ' + da.g + '. Thank you for letting us know you paid ' + first + '’s December fee. Our records do not show a verified payment yet. Please share a photo of the stamped bank challan so the accounts office can confirm it. Until then the amount due is PKR ' + fmt(da.amt) + '. Wise and Rise School, Accounts Office'
+        : 'Assalam-o-alaikum ' + da.g + '. This is a reminder that the fees for ' + da.name + ', Class ' + da.cls + '-' + da.sec + ', are overdue (' + da.detail + '). The amount now due is PKR ' + fmt(da.amt) + '. If you have already paid, please share the stamped bank challan so we can verify it. Wise and Rise School, Accounts Office';
+      const sent = !!s.sentFin[da.id];
+      const action = da.pri === 'Escalate' ? 'Hardship escalation' : da.pri === 'Check receipt' ? 'Receipt request' : 'Fee reminder';
+      fd = { head: action + ' · ' + da.name + ' (' + da.cls + '-' + da.sec + ')', why: da.why, text, sent, sendLabel: sent ? 'In approval queue' : (da.pri === 'Escalate' ? 'Send to principal for review' : 'Send to approval queue'),
+        send: () => addQ({ kind: 'fin', dept: 'Finance', action, record: da.name + ', Class ' + da.cls + '-' + da.sec + ', PKR ' + fmt(da.amt), draft: text, reason: da.why }, { sentFin: Object.assign({}, s.sentFin, { [da.id]: true }) }),
+        call: () => set({ page: 'calls', ccls: da.cls, csec: da.sec, cq: '', cpick: da.id === 'a3' ? 'raza' : '', ctype: 'fee', scriptKey: '' }) };
+    }
+
+    const QA = [
+      { q: 'Is school open on Friday?', k: 'ok', a: 'Yes. Friday 18 December is a normal school day, and school ends at 12:30 pm on Fridays. Winter break starts on Tuesday 22 December.', src: 'Term calendar 2026–27; Attendance and timing policy' },
+      { q: 'What is the late fee?', k: 'ok', a: 'A flat late fee of PKR 500 is added if the monthly fee is not paid by the 5th.', src: 'Fee policy 2026–27' },
+      { q: 'When is the next admission test?', k: 'ok', a: 'The next entrance assessment is on Saturday 9 January 2027, in English and Maths.', src: 'Admissions process 2026–27' },
+      { q: 'Can I pay fees in instalments?', k: 'none', a: 'The approved documents do not cover instalment plans, so I can’t answer this. The question has been passed to the accounts office.', src: 'none found · escalated to Finance' },
+      { q: 'My son is being bullied in class.', k: 'sens', a: 'Thank you for telling us. Because this is a sensitive matter, it has gone straight to the section head, who will contact you. The AI does not handle safeguarding concerns.', src: 'escalated to section head' }
+    ];
+    const tags = { ok: ['Answered from documents', 'green'], none: ['Not in documents · escalated', 'amber'], sens: ['Sensitive · escalated to a person', 'red'] };
+    const qs = QA.map((x, i) => ({ q: x.q, bd: s.askI === i ? '#0F4C5C' : '#C9C2B4', bg: s.askI === i ? '#0F4C5C' : '#FFFFFF', fg: s.askI === i ? '#FFFFFF' : '#1B2430',
+      go: () => set(x.k === 'ok' ? { askI: i } : { askI: i, audit: log('Parent communication', 'Escalated parent question: "' + x.q + '"') }) }));
+    const cur = QA[s.askI];
+    const ans = cur ? { q: cur.q, a: cur.a, src: cur.src, tag: tags[cur.k][0], bg: col[tags[cur.k][1]][0], fg: col[tags[cur.k][1]][1] } : { q: '', a: '', src: '', tag: '', bg: '', fg: '' };
+
+    const CT = { result: 'Result day invitation', ptm: 'Parent–teacher meeting', sports: 'Sports day', fee: 'Fee reminder', meet: 'Request to meet the teacher', absent: 'Absence check' };
+    const ctNotes = { result: 'Invites the parent to Result Day.', ptm: 'Invites the parent to the PTM.', sports: 'Invites the parent to Sports Day.', fee: 'Mentions overdue fees without reading out amounts on the phone.', meet: 'Use for behaviour or other concerns: the call never describes the issue, it only asks the parent to book a meeting.', absent: 'Lets the parent know their child was marked absent today.' };
+    const lineFor = (type, first, cs) => ({
+      result: 'We are pleased to share that ' + first + ' secured first position in Class ' + cs + ' in the mid-term exams. You are invited to Result Day on Saturday 16 January 2027 at 10 am in the school hall.',
+      ptm: 'You are invited to the Parent–Teacher Meeting on Saturday 23 January 2027, between 9 am and 12 pm, to discuss ' + first + '’s mid-term results.',
+      sports: 'You are invited to Sports Day on Friday 29 January 2027 at 9 am, where ' + first + ' will take part.',
+      fee: 'This is a reminder that ' + first + '’s fees are overdue. Please check the amount in the Wise and Rise app and pay at the bank, or share your receipt if you have already paid.',
+      meet: first + '’s class teacher would like to meet you. Please book a meeting in the Wise and Rise app at a time that suits you.',
+      absent: first + ' was marked absent from Class ' + cs + ' today. If you were not expecting this, please call the school office.'
+    })[type];
+    const scriptFor = (st, type) => 'Assalam-o-alaikum ' + st.guardian + '. This is an automated message from Wise and Rise School. ' + lineFor(type, st.name.split(' ')[0], st.cls + '-' + st.sec) + ' Thank you.';
+    const callRoster = mk(s.ccls, s.csec);
+    const callStudents = callRoster.filter((x) => x.name.toLowerCase().indexOf(s.cq.toLowerCase()) >= 0).map((x) => ({ ...x, bd: s.cpick === x.id || (s.cpick === 'raza' && x.raza && x.cls === '5') ? '#0F4C5C' : '#E2DCCF', bg: s.cpick === x.id || (s.cpick === 'raza' && x.raza && x.cls === '5') ? '#EEF5F6' : '#FFFFFF', pick: () => set({ cpick: x.id, scriptKey: '' }) }));
+    const sel = callRoster.find((x) => x.id === s.cpick || (s.cpick === 'raza' && x.raza && x.cls === '5'));
+    const ctypes = Object.keys(CT).map((k) => ({ label: CT[k], bd: s.ctype === k ? '#0F4C5C' : '#C9C2B4', bg: s.ctype === k ? '#0F4C5C' : '#FFFFFF', fg: s.ctype === k ? '#FFFFFF' : '#1B2430', pick: () => set({ ctype: k, scriptKey: '' }) }));
+    const key = sel ? sel.id + s.ctype : '';
+    const hasScript = !!sel && s.scriptKey === key;
+    const busy = s.call.status === 'ringing' || s.call.status === 'answered';
+    const statusCol = (st) => st === 'Completed' ? col.green : st === 'Declined' || st === 'No answer' ? col.red : col.amber;
+    const endWith = (status) => () => { const c = s.call; set({ call: Object.assign({}, c, { status: 'idle' }), calls: [{ parent: c.parent, student: c.student, type: c.type, status, time: 'Just now', script: status === 'Completed' ? c.script : '' }].concat(s.calls), audit: log('AI calls', 'Call ' + status.toLowerCase() + ': ' + c.type + ' · ' + c.parent) }); };
+    const callLog = s.calls.map((l) => ({ ...l, bg: statusCol(l.status)[0], fg: statusCol(l.status)[1] }));
+
+    const TT = { hina: { name: 'Mrs. Hina Aslam', subj: 'English', cls: { 1: '5-B', 2: '5-A', 3: '5-B', 5: '6-A' } }, kamran: { name: 'Mr. Kamran Ali', subj: 'Maths', cls: { 1: '6-B', 2: '7-A', 4: '5-B', 6: '8-A' } } };
+    const STAFF = [
+      { id: 'faraz', name: 'Mr. Faraz Ahmed', subj: 'English', busy: [1, 4, 5] },
+      { id: 'nida', name: 'Ms. Nida Pervez', subj: 'Maths', busy: [3, 5] },
+      { id: 'sadia', name: 'Ms. Sadia Noor', subj: 'Urdu', busy: [2, 3, 6] },
+      { id: 'kamran', name: 'Mr. Kamran Ali', subj: 'Maths', busy: [1, 2, 4, 6] },
+      { id: 'hina', name: 'Mrs. Hina Aslam', subj: 'English', busy: [1, 2, 3, 5] },
+      { id: 'amna', name: 'Ms. Amna Javed', subj: 'English', leave: true },
+      { id: 'usmanS', name: 'Mr. Usman Shah', subj: 'Science', unknown: true }
+    ];
+    const times = ['8:00', '8:45', '9:30', '10:30', '11:15', '12:00'];
+    const periods = times.map((t, i) => ({ v: String(i + 1), label: 'Period ' + (i + 1) + ' · ' + t }));
+    const p = Number(s.absP), absent = TT[s.absT], covering = absent.cls[p];
+    const rank = { Recommended: 0, Possible: 1, Excluded: 2 };
+    const cands = STAFF.filter((t) => t.id !== s.absT).map((t) => {
+      let res, why;
+      if (t.leave) { res = 'Excluded'; why = 'On leave today'; }
+      else if (t.unknown) { res = 'Excluded'; why = 'No availability record for today, so not assumed free'; }
+      else if (t.busy.indexOf(p) >= 0) { res = 'Excluded'; why = 'Already teaching in period ' + p; }
+      else if (t.subj === absent.subj) { res = 'Recommended'; why = 'Free in period ' + p + ' and teaches ' + t.subj; }
+      else { res = 'Possible'; why = 'Free in period ' + p + ', but teaches ' + t.subj + ', not ' + absent.subj; }
+      const c = res === 'Recommended' ? col.green : res === 'Possible' ? col.amber : col.red;
+      const k2 = s.absT + p + t.id, done = s.proposed === k2;
+      return { name: t.name, subj: t.subj, res, why, bg: c[0], fg: c[1], can: res !== 'Excluded', done, btn: done ? 'Proposed' : 'Propose',
+        propose: () => addQ({ kind: 'sub', dept: 'Absence', action: 'Substitute proposal', record: t.name + ' covers ' + covering + ' ' + absent.subj + ', period ' + p, draft: absent.name + ' is absent today. Proposed cover for Class ' + covering + ' ' + absent.subj + ' in period ' + p + ' (' + times[p - 1] + '): ' + t.name + '.', reason: why + '.' }, { proposed: k2 }) };
+    }).sort((a, b) => rank[a.res] - rank[b.res]);
+    const coverLine = covering ? absent.name + ' teaches Class ' + covering + ' ' + absent.subj + ' in period ' + p + '. Cover options:' : absent.name + ' has no class in period ' + p + ', so no cover is needed.';
+
+    const stCol = { New: 'teal', Contacted: 'grey', 'Visit scheduled': 'green', 'Follow-up due': 'amber', Closed: 'grey' };
+    const enqs = s.enqs.map((e) => ({ ...e, bg: col[stCol[e.st]][0], fg: col[stCol[e.st]][1], open: () => set({ enqSel: e.id }) }));
+    const se = s.enqs.find((e) => e.id === s.enqSel);
+    let ed = { g: '', text: '', send: () => {}, sent: true, sendLabel: '', task: () => {}, tasked: true, taskLabel: '' };
+    if (se) {
+      const text = 'Assalam-o-alaikum ' + se.g + '. Thank you for your interest in Wise and Rise School for ' + se.c + '. Admission to Class ' + se.gr + ' involves a short entrance assessment in English and Maths, followed by a meeting with the section head. The next assessment day is Saturday 9 January 2027. Seats are confirmed only after the assessment and the admissions office’s decision, so we can’t promise admission at this stage. Please reply to book an assessment slot. Wise and Rise School, Admissions Office';
+      const sent = !!s.enqSent[se.id], tasked = !!s.enqTask[se.id];
+      ed = { g: se.g, text, sent, tasked, sendLabel: sent ? 'In approval queue' : 'Send to approval queue', taskLabel: tasked ? 'Follow-up task due Sat 19 Dec' : 'Create follow-up task',
+        send: () => addQ({ kind: 'enq', enq: se.id, dept: 'Admissions', action: 'Follow-up message', record: se.g + ' · ' + se.c + ', Class ' + se.gr, draft: text, reason: 'Grounded in Admissions process 2026–27; makes no admission promise.' }, { enqSent: Object.assign({}, s.enqSent, { [se.id]: true }) }),
+        task: () => set({ enqTask: Object.assign({}, s.enqTask, { [se.id]: true }), audit: log('Admissions', 'Follow-up task created for ' + se.g + ', due Sat 19 Dec') }) };
+    }
+    const setF = (k) => (e) => set({ form: Object.assign({}, s.form, { [k]: e.target.value }) });
+
+    const class5B = mk('5', 'B');
+    const queue = s.queue.map((q) => {
+      const c = q.status === 'Approved' ? col.green : q.status === 'Rejected' ? col.red : col.amber;
+      const decide = (st) => () => {
+        const extra = {};
+        let audit = log(q.dept, st + ' by administrator: ' + q.action + ' · ' + q.record);
+        if (st === 'Approved' && q.kind === 'enq') extra.enqs = s.enqs.map((e) => e.id === q.enq ? Object.assign({}, e, { st: 'Contacted' }) : e);
+        if (st === 'Approved' && q.kind === 'abscall') {
+          extra.calls = q.absentIds.map((id) => { const st2 = class5B.find((x) => x.id === id); return { parent: st2.guardian, student: st2.name + ', 5-B', type: 'Absence check', status: 'Completed', time: 'Just now', script: scriptFor(st2, 'absent') }; }).concat(s.calls);
+          audit = log('AI calls', 'Absence calls placed for ' + q.absentIds.length + ' student(s), Class 5-B', audit);
+        }
+        set(Object.assign({ queue: s.queue.map((x) => x.id === q.id ? Object.assign({}, x, { status: st }) : x), audit }, extra));
+      };
+      return { ...q, bg: c[0], fg: c[1], pending: q.status === 'Pending', approve: decide('Approved'), reject: decide('Rejected') };
+    });
+
+    const roster = mk(s.scls, s.ssec).map((r) => ({ ...r, regen: () => set({ codes: Object.assign({}, s.codes, { [r.raza ? 'raza' : r.id]: 'WR-F-' + Math.floor(1000 + Math.random() * 9000) }), audit: log('Records', 'Family code regenerated: ' + r.fam) }) }));
+
+    const absPending = s.queue.some((q) => q.kind === 'sub' && q.status === 'Pending');
+    const newEnq = s.enqs.filter((e) => e.st === 'New').length;
+    const cards = [
+      { label: 'Overdue fee accounts', value: String(ACC.length), note: 'PKR ' + fmt(ACC.reduce((t, a) => t + a.amt, 0)) + ' outstanding', color: '#B42318', go: () => set({ page: 'fin' }) },
+      { label: 'Pending approvals', value: String(pending), note: 'Drafts waiting for you', color: '#8A5300', go: () => set({ page: 'appr' }) },
+      { label: 'Absences needing cover', value: s.absShown && !absPending && !s.proposed ? '1' : '0', note: absPending ? 'Cover proposed, awaiting approval' : 'Record one in Absence', color: '#0F4C5C', go: () => set({ page: 'abs' }) },
+      { label: 'New enquiries', value: String(newEnq), note: 'Admissions', color: '#0F4C5C', go: () => set({ page: 'adm' }) }
+    ];
+
+    const attList = class5B.map((x) => { const a = s.att[x.id] === 'A'; return { name: x.name, mark: a ? 'Absent' : 'Present', bd: a ? '#B42318' : '#E2DCCF', bg: a ? '#FDECEA' : '#FFFFFF', cbg: a ? '#B42318' : '#E7F4EC', cfg: a ? '#FFFFFF' : '#17803D', toggle: () => set({ att: Object.assign({}, s.att, { [x.id]: a ? 'P' : 'A' }) }) }; });
+    const absentIds = class5B.filter((x) => s.att[x.id] === 'A').map((x) => x.id);
+    const MK = [['Ali Raza', 80, 71], ['Saad Qureshi', 82, 84], ['Areeba Khan', 58, 66], ['Daniyal Butt', 88, 90], ['Ayesha Malik', 79, 77], ['Hassan Ali', 65, 59]];
+    const commentFor = (n, prev, now) => { const f = n.split(' ')[0], d = now - prev;
+      if (d <= -5) return f + ' scored ' + now + ', down from ' + prev + '. Reading comprehension needs regular practice; ten minutes of reading at home each day will help.';
+      if (d >= 5) return f + ' improved from ' + prev + ' to ' + now + '. Well done; keep up the steady effort in written work.';
+      if (now >= 85) return f + ' continues to do very well (' + now + '). Ready for more challenging reading.';
+      return f + ' is steady at ' + now + '. More care with spelling and handwriting will lift the next result.'; };
+    const marks = MK.map((m) => { const d = m[2] - m[1]; return { name: m[0], prev: m[1], now: m[2], delta: (d > 0 ? '+' : '') + d, dc: d < 0 ? '#B42318' : '#17803D', comment: s.comments ? commentFor(m[0], m[1], m[2]) : 'Not drafted yet' }; });
+    const commentsApproved = s.queue.some((q) => q.kind === 'marks' && q.status === 'Approved');
+
+    const meetName = { hina: 'Mrs. Hina Aslam', kamran: 'Mr. Kamran Ali', office: 'School office' };
+    const meetCol = (st) => st === 'Approved' ? col.green : st === 'Declined' ? col.red : col.amber;
+    const tMeetings = s.meetings.filter((m) => m.with === 'hina').map((m) => ({ ...m, pending: m.status === 'Requested', decided: m.status !== 'Requested', bg: meetCol(m.status)[0], fg: meetCol(m.status)[1], extra: m.status === 'Approved' && m.mode === 'Online' ? 'Google Meet link sent' : '',
+      approve: () => set({ meetings: s.meetings.map((x) => x.id === m.id ? Object.assign({}, x, { status: 'Approved' }) : x), audit: log('Meetings', 'Mrs. Hina Aslam approved a meeting with ' + m.parent + ', ' + m.slot) }),
+      decline: () => set({ meetings: s.meetings.map((x) => x.id === m.id ? Object.assign({}, x, { status: 'Declined' }) : x), audit: log('Meetings', 'Mrs. Hina Aslam declined a meeting with ' + m.parent) }) }));
+    const myMeetings = s.meetings.filter((m) => m.parent === 'Mr. Imran Raza').map((m) => ({ ...m, withName: meetName[m.with], bg: meetCol(m.status)[0], fg: meetCol(m.status)[1], extra: m.status === 'Approved' && m.mode === 'Online' ? 'Meet link in your email' : m.reason }));
+    const setMf = (k) => (e) => set({ mf: Object.assign({}, s.mf, { [k]: e.target.value }) });
+
+    const want = (c) => s.pchild === 'all' || s.pchild === c;
+    const chips = [['all', 'All'], ['ali', 'Ali · 5-B'], ['sara', 'Sara · 3-A']].map((c) => ({ label: c[1], bd: s.pchild === c[0] ? '#0F4C5C' : '#C9C2B4', bg: s.pchild === c[0] ? '#0F4C5C' : '#FFFFFF', fg: s.pchild === c[0] ? '#FFFFFF' : '#1B2430', go: () => set({ pchild: c[0] }) }));
+    const over = { bg: '#FDECEA', bd: '#F3B8B1', fg: '#B42318' }, ok = { bg: '#E7F4EC', bd: '#A9D8BA', fg: '#17803D' };
+    const feeCards = s.pchild === 'all' ? [Object.assign({ title: 'Family fees · PKR 9,000 due', line: 'Ali: PKR 8,500 overdue + PKR 500 late fee', sub: 'Sara: December paid and verified' }, over)]
+      : s.pchild === 'ali' ? [Object.assign({ title: 'Fees overdue', line: 'December fee PKR 8,500 was due 5 Dec', sub: 'Late fee PKR 500 · total now PKR 9,000' }, over)]
+      : [Object.assign({ title: 'Fees paid', line: 'December fee PKR 7,000 · verified 17 Dec', sub: 'Nothing due' }, ok)];
+    const tomorrow = [{ c: 'ali', child: 'Ali', text: 'Return library book' }, { c: 'ali', child: 'Ali', text: 'English test on chapter 6' }, { c: 'sara', child: 'Sara', text: 'Sports uniform' }].filter((x) => want(x.c));
+    const winterOk = s.queue.some((q) => q.id === 'q0' && q.status === 'Approved');
+    const pNotices = (winterOk ? [{ c: 'all', tag: 'WHOLE SCHOOL · NEW', title: 'Winter break: 22 Dec to 2 Jan', sub: 'Classes resume Monday 4 January 2027' }] : []).concat([
+      { c: 'ali', tag: 'ALI · CLASS 5-B', title: 'Story writing competition', sub: 'Entries due Monday 21 December' },
+      { c: 'sara', tag: 'SARA · CLASS 3-A', title: 'Bring a small plant for science', sub: 'Friday 18 December' }]).filter((n) => n.c === 'all' || want(n.c));
+    const aliComment = commentsApproved ? 'Teacher comment: ' + commentFor('Ali Raza', 80, 71) : 'Teacher comment: not published yet';
+    const pResults = [{ c: 'ali', child: 'Ali Raza', marks: 'English 71 · Maths 88 · Science 84 · Urdu 79', summary: 'Strong in Maths and Science. English dropped 9 marks since last term; a chat with the teacher may help.', teacher: aliComment },
+      { c: 'sara', child: 'Sara Raza', marks: 'English 90 · Maths 76 · Science 82 · Urdu 85', summary: 'Excellent English and Urdu. Maths is steady; times-tables practice would help.', teacher: 'Teacher comment: Sara reads with confidence and helps others in class.' }].filter((r) => want(r.c));
+    const myCalls = s.calls.filter((l) => l.parent === 'Mr. Imran Raza').map((l) => ({ ...l, script: l.script || 'No message played.', bg: statusCol(l.status)[0], fg: statusCol(l.status)[1] }));
+    const ptabDef = [['home', 'Home'], ['ask', 'Ask'], ['results', 'Results'], ['meet', 'Meetings'], ['calls', 'Calls']];
+
+    const classes = ['3', '4', '5', '6', '7', '8'];
+    return {
+      showLogin: !s.authed, staffView: s.authed && !isParent, parentView: s.authed && isParent,
+      roles, views, pw: s.pw, loginDisabled: !s.pw.trim(), setPw: (e) => set({ pw: e.target.value }),
+      login: () => set({ authed: true, page: startPage[s.role], ptab: 'home' }), logout: () => set({ authed: false, pw: '' }),
+      appName: isTeacher ? 'Teacher' : 'Operations', navFoot: isTeacher ? 'Class teacher, 5-B · 34 students' : '1,284 students · Classes 3–8',
+      nav, title: pages[page][0], sub: pages[page][1],
+      pDash: isAdmin && page === 'dash', pFin: isAdmin && page === 'fin', pComm: isAdmin && page === 'comm', pCalls: isAdmin && page === 'calls', pAbs: isAdmin && page === 'abs', pAdm: isAdmin && page === 'adm', pAppr: isAdmin && page === 'appr', pStu: isAdmin && page === 'stu', pAudit: isAdmin && page === 'audit',
+      tToday: isTeacher && page === 'tToday', tAtt: isTeacher && page === 'tAtt', tMarks: isTeacher && page === 'tMarks', tMeet: isTeacher && page === 'tMeet',
+      cards, auditTop: s.audit.slice(0, 5), audit: s.audit,
+      fcls: s.fcls, fsec: s.fsec,
+      clsAll: [{ v: 'all', label: 'All classes' }].concat(classes.map((c) => ({ v: c, label: 'Class ' + c }))),
+      secAll: [{ v: 'all', label: 'All sections' }].concat(['A', 'B', 'C'].map((c) => ({ v: c, label: 'Section ' + c }))),
+      clsOnly: classes.map((c) => ({ v: c, label: 'Class ' + c })), secOnly: ['A', 'B', 'C'].map((c) => ({ v: c, label: 'Section ' + c })),
+      setFcls: (e) => set({ fcls: e.target.value }), setFsec: (e) => set({ fsec: e.target.value }),
+      accts, finCount: shownAcc.length, finTotal: fmt(shownAcc.reduce((t, a) => t + a.amt, 0)), hasDraft: !!da, fd,
+      qs, hasAns: !!cur, noAns: !cur, ans,
+      ccls: s.ccls, csec: s.csec, cq: s.cq, setCcls: (e) => set({ ccls: e.target.value, cpick: '', scriptKey: '' }), setCsec: (e) => set({ csec: e.target.value, cpick: '', scriptKey: '' }), setCq: (e) => set({ cq: e.target.value }),
+      callStudents, ctypes, ctypeNote: ctNotes[s.ctype],
+      hasScript, noScript: !hasScript, script: hasScript ? s.scriptText : '', setScript: (e) => set({ scriptText: e.target.value }),
+      genLabel: hasScript ? 'Regenerate' : 'Generate script', genScript: () => sel && set({ scriptKey: key, scriptText: scriptFor(sel, s.ctype) }),
+      callDisabled: !hasScript || busy,
+      callStatus: s.call.status === 'ringing' ? 'Ringing ' + s.call.parent + '…' : s.call.status === 'answered' ? 'Answered · message playing' : !sel ? 'Pick a student first' : !hasScript ? 'Generate the script first' : 'Ready to call ' + sel.guardian,
+      placeCall: () => set({ call: { status: 'ringing', parent: sel.guardian, student: sel.name + ', ' + sel.cls + '-' + sel.sec, type: CT[s.ctype], script: s.scriptText, raza: sel.raza }, audit: log('AI calls', 'Approved and dialled: ' + CT[s.ctype] + ' · ' + sel.guardian) }),
+      call: s.call, ringing: s.call.status === 'ringing', answered: s.call.status === 'answered', phoneIdle: !busy,
+      calleeName: busy ? s.call.parent : sel ? sel.guardian : 'No parent selected', calleePhone: sel && sel.raza ? 'Verified demo phone' : 'Phone number on file',
+      accept: () => set({ call: Object.assign({}, s.call, { status: 'answered' }) }), decline: endWith('Declined'), endCall: endWith('Completed'),
+      callLog,
+      absT: s.absT, absP: s.absP, periods, setAbsT: (e) => set({ absT: e.target.value, absShown: false }), setAbsP: (e) => set({ absP: e.target.value, absShown: false }),
+      findSubs: () => set({ absShown: true, audit: log('Absence', 'Absence recorded: ' + absent.name + ', period ' + p) }),
+      absShown: s.absShown, needCover: !!covering, coverLine, cands,
+      enqs, hasEnq: !!se, ed, form: s.form, setG: setF('g'), setP: setF('p'), setC: setF('c'), setGr: setF('gr'), setN: setF('n'),
+      enqDisabled: !s.form.g.trim() || !s.form.c.trim(),
+      addEnq: () => { const id = 'e' + Date.now(); set({ enqs: [{ id, g: s.form.g, c: s.form.c, gr: s.form.gr, note: s.form.n || 'New enquiry', st: 'New' }].concat(s.enqs), form: { g: '', p: '', c: '', gr: '3', n: '' }, enqSel: id, audit: log('Admissions', 'Enquiry recorded: ' + s.form.g + ', Class ' + s.form.gr) }); },
+      queue, queueEmpty: s.queue.length === 0,
+      scls: s.scls, ssec: s.ssec, setScls: (e) => set({ scls: e.target.value }), setSsec: (e) => set({ ssec: e.target.value }), roster,
+      attColor: s.attDone ? '#17803D' : '#B42318', attState: s.attDone ? 'Submitted' : 'Not yet', marksState: commentsApproved ? 'Published' : s.commentsSent ? 'With admin' : s.comments ? 'Drafted' : 'To do', tMeetCount: String(tMeetPending),
+      goAtt: () => set({ page: 'tAtt' }), goMarks: () => set({ page: 'tMarks' }), goMeet: () => set({ page: 'tMeet' }),
+      attList, attLocked: s.attDone,
+      attSummary: s.attDone ? (absentIds.length ? 'Submitted · ' + absentIds.length + ' absent · absence calls sent to the office for approval' : 'Submitted · everyone present') : absentIds.length + ' marked absent',
+      submitAtt: () => {
+        if (!absentIds.length) { set({ attDone: true, audit: log('Attendance', 'Class 5-B attendance submitted: all present') }); return; }
+        const names = class5B.filter((x) => absentIds.indexOf(x.id) >= 0);
+        addQ({ kind: 'abscall', absentIds, dept: 'Attendance', action: 'AI absence calls', record: names.map((x) => x.name).join(', ') + ' · Class 5-B', draft: names.map((x) => scriptFor(x, 'absent')).join('\n\n'), reason: 'Marked absent by Mrs. Hina Aslam at 8:20 am.' }, { attDone: true });
+      },
+      marks, commentsMade: s.comments, commentsLocked: !s.comments || s.commentsSent, sendCommentsLabel: s.commentsSent ? 'Sent to admin' : 'Send to admin for publishing',
+      genComments: () => set({ comments: true }),
+      sendComments: () => addQ({ kind: 'marks', dept: 'Teacher · results', action: 'Report card comments', record: 'English mid-term · Class 5-B · 6 students', draft: MK.map((m) => m[0] + ': ' + commentFor(m[0], m[1], m[2])).join('\n'), reason: 'Drafted by AI from marks, reviewed by Mrs. Hina Aslam.' }, { commentsSent: true }),
+      tMeetings, tMeetEmpty: tMeetings.length === 0,
+      chips, feeCards, tomorrow, pNotices, pResults, myMeetings, myCalls,
+      ptabs: ptabDef.map((t) => ({ label: t[1], fg: s.ptab === t[0] ? '#0F4C5C' : '#5B6573', fw: s.ptab === t[0] ? '700' : '400', go: () => set({ ptab: t[0] }) })),
+      ptHome: s.ptab === 'home', ptAsk: s.ptab === 'ask', ptResults: s.ptab === 'results', ptMeet: s.ptab === 'meet', ptCalls: s.ptab === 'calls',
+      mf: s.mf, setMWith: setMf('with'), setMMode: setMf('mode'), setMSlot: setMf('slot'), setMReason: setMf('reason'), bookDisabled: !s.mf.reason.trim(),
+      bookMeeting: () => set({ meetings: s.meetings.concat([{ id: 'm' + Date.now(), parent: 'Mr. Imran Raza', child: 'Ali Raza (5-B)', with: s.mf.with, mode: s.mf.mode, slot: s.mf.slot, reason: s.mf.reason, status: 'Requested' }]), mf: Object.assign({}, s.mf, { reason: '' }), audit: log('Meetings', 'Mr. Imran Raza requested a meeting with ' + meetName[s.mf.with] + ', ' + s.mf.slot) }),
+      pRinging: s.call.status === 'ringing' && s.call.raza, pAnswered: s.call.status === 'answered' && s.call.raza
+    };
+  }
+}
+
+const tpl=new DOMParser().parseFromString('<body>'+document.getElementById('tpl').textContent+'</body>','text/html').body;
+const get=(p,c)=>p.split('.').reduce((o,k)=>o==null?o:o[k],c);
+const val=(s,c)=>{const m=s.match(/^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/);return m?get(m[1],c):s.replace(/\{\{\s*([\w.]+)\s*\}\}/g,(_,p)=>{const v=get(p,c);return v==null?'':v})};
+function kids(n,c,out){for(const k of n.childNodes)node(k,c,out)}
+function node(n,c,out){
+ if(n.nodeType===3){out.append(String(val(n.data.replace(/^\s*(\{\{[^}]*\}\})\s*$/,'$1'),c)??''));return}
+ if(n.nodeType!==1)return;const tag=n.localName.slice(2);
+ if(tag==='sc-if'){if(val(n.getAttribute('value'),c))kids(n,c,out);return}
+ if(tag==='sc-for'){for(const x of val(n.getAttribute('list'),c)||[])kids(n,Object.assign({},c,{[n.getAttribute('as')]:x}),out);return}
+ const e=document.createElement(tag);let later=null;
+ for(const a of n.attributes){const v=val(a.value,c);
+  if(a.name==='onclick')e.onclick=v;else if(a.name==='onchange')e[tag==='select'?'onchange':'oninput']=v;
+  else if(a.name==='disabled')e.disabled=!!v;else if(a.name==='value'&&tag!=='option')later=v;else e.setAttribute(a.name,v)}
+ kids(n,c,e);if(later!=null)e.value=later;out.append(e)}
+const app=new Component({}),root=document.getElementById('app');
+function draw(){const f=[...root.querySelectorAll('input,textarea,select')],i=f.indexOf(document.activeElement),s=i>=0&&f[i].selectionStart;
+ const d=document.createDocumentFragment();kids(tpl,app.renderVals(),d);root.replaceChildren(d);
+ if(i>=0){const g=root.querySelectorAll('input,textarea,select')[i];if(g){g.focus();try{g.setSelectionRange(s,s)}catch(_){}}}}
+draw();
+</script></body></html>
