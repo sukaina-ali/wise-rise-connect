@@ -27,7 +27,11 @@ Read SPEC.md and PROGRESS.md at the start of a session.
 - Never use real student or parent data.
 
 ## Commands
-(Fill these in during phase 1: dev server, all tests, one test file, typecheck, build.)
+- Dev server: `npm run dev`
+- Type check: `npm run typecheck`
+- Build: `npm run build`
+- Apply database migrations: `npm run db:migrate`
+- Tests: added in phase 1
 
 ## Lessons
 (Add a line here each time I correct you, so it doesn't happen again.)
