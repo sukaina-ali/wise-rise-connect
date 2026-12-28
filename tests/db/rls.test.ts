@@ -24,7 +24,7 @@ async function signIn(email: string, password: string) {
 async function must<T>(query: PromiseLike<{ data: T; error: { message: string } | null }>) {
   const { data, error } = await query
   if (error) throw new Error(error.message)
-  return data
+  return data as NonNullable<T>
 }
 const count = async (client: SupabaseClient, table: string) => {
   const { data, error } = await client.from(table).select('*').limit(1000)

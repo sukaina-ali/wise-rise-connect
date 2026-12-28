@@ -1,0 +1,45 @@
+'use client'
+
+import { startTransition, useActionState, useState, type FormEvent } from 'react'
+import { signIn, type LoginState } from './actions'
+
+const roles = [
+  { value: 'admin', label: 'School administrator', who: 'Office dashboards, approvals and AI calls' },
+  { value: 'teacher', label: 'Teacher', who: 'Mrs. Hina Aslam · class teacher, 5-B' },
+  { value: 'parent', label: 'Parent', who: 'Mr. Imran Raza · father of Ali (5-B) and Sara (3-A)' },
+]
+
+export function LoginForm() {
+  const [state, action, pending] = useActionState<LoginState, FormData>(signIn, {})
+  const [role, setRole] = useState('admin')
+  const [password, setPassword] = useState('')
+
+  // Submitting this way stops React from clearing the form, so a wrong password keeps the chosen role.
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    startTransition(() => action(form))
+  }
+
+  return (
+    <form action={action} onSubmit={submit} className="stack-16">
+      <fieldset className="role-list">
+        <legend className="label">Sign in as</legend>
+        {roles.map((r) => (
+          <label key={r.value} className="role-card">
+            <input type="radio" name="role" value={r.value} aria-label={r.label} checked={role === r.value} onChange={() => setRole(r.value)} />
+            {r.label}
+            <span>{r.who}</span>
+          </label>
+        ))}
+      </fieldset>
+      <label className="field">
+        Password
+        <input className="input" type="password" name="password" autoComplete="current-password" required
+          value={password} onChange={(e) => setPassword(e.target.value)} />
+      </label>
+      {state.error && <p className="notice notice-red" role="alert">{state.error}</p>}
+      <button className="btn btn-primary" disabled={pending || !password}>{pending ? 'Signing in…' : 'Sign in'}</button>
+    </form>
+  )
+}

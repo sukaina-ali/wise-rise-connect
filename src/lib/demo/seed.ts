@@ -1,0 +1,106 @@
+import { createHash } from 'node:crypto'
+import { addDays, addMonths, latestDueMonth } from '../dates.ts'
+import { DEMO_SCHOOL_ID } from './accounts.ts'
+
+// Everything here is invented. Dates are worked out from today, so the demo never looks old.
+
+const CLASSES = ['3', '4', '5', '6', '7', '8']
+const SECTIONS = ['A', 'B', 'C']
+const FEE: Record<string, number> = { 3: 7000, 4: 8000, 5: 8500, 6: 8500, 7: 8500, 8: 9000 }
+
+const FIRST = ['Ayaan', 'Zoya', 'Rayyan', 'Hania', 'Ibrahim', 'Minahil', 'Zain', 'Eman', 'Moiz', 'Laiba', 'Taha', 'Anaya',
+  'Shayan', 'Mahnoor', 'Arham', 'Kinza', 'Talha', 'Rida', 'Huzaifa', 'Sana', 'Faris', 'Iqra', 'Haris', 'Aiza', 'Rohan', 'Maham', 'Junaid']
+const LAST = ['Sheikh', 'Mirza', 'Ansari', 'Chaudhry', 'Baig', 'Hashmi', 'Rizvi', 'Memon', 'Abbasi', 'Lodhi', 'Farooqi']
+const MEN = ['Asif', 'Kashif', 'Tahir', 'Naveed', 'Salman', 'Waqas', 'Imtiaz', 'Rashid', 'Yasir']
+const WOMEN = ['Nadia', 'Rubina', 'Shabana', 'Samina', 'Uzma', 'Farzana', 'Lubna', 'Tahira']
+
+// Children named in the design, with their guardians. The same family name joins brothers and sisters.
+type Named = { name: string; guardian: string; family?: string }
+const NAMED: Record<string, Named[]> = {
+  '5B': [
+    { name: 'Ali Raza', guardian: 'Mr. Imran Raza', family: 'raza' },
+    { name: 'Saad Qureshi', guardian: 'Mrs. Nadia Qureshi' },
+    { name: 'Areeba Khan', guardian: 'Mr. Kashif Khan', family: 'khan' },
+    { name: 'Daniyal Butt', guardian: 'Mrs. Rubina Butt' },
+    { name: 'Ayesha Malik', guardian: 'Mr. Tahir Malik', family: 'malik' },
+    { name: 'Hassan Ali', guardian: 'Mrs. Shabana Ali' },
+  ],
+  '3A': [
+    { name: 'Sara Raza', guardian: 'Mr. Imran Raza', family: 'raza' },
+    { name: 'Bilal Ahmed', guardian: 'Mrs. Saima Ahmed' },
+  ],
+  '4A': [{ name: 'Hamdan Malik', guardian: 'Mr. Tahir Malik', family: 'malik' }],
+  '4C': [{ name: 'Zainab Shah', guardian: 'Mr. Kamran Shah' }],
+  '6B': [{ name: 'Maryam Iqbal', guardian: 'Mrs. Shazia Iqbal' }],
+  '7A': [
+    { name: 'Hamza Siddiqui', guardian: 'Mr. Nadeem Siddiqui' },
+    { name: 'Usman Tariq', guardian: 'Mrs. Sana Tariq' },
+  ],
+  '8A': [{ name: 'Faizan Khan', guardian: 'Mr. Kashif Khan', family: 'khan' }],
+}
+const UNPAID_MONTHS: Record<string, number> = {
+  'Maryam Iqbal': 3, 'Hamza Siddiqui': 2, 'Ali Raza': 1, 'Zainab Shah': 1, 'Usman Tariq': 1, 'Bilal Ahmed': 1,
+}
+const OPTED_OUT = 'Mr. Tahir Malik'
+
+/** The same name always gives the same id, so links keep working after a reset. */
+export function demoId(...parts: (string | number)[]) {
+  const h = createHash('sha256').update(`wise-and-rise:${parts.join(':')}`).digest('hex')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
+export function buildDemoData({ today, ids }: { today: string; ids: { admin: string; parent: string } }) {
+  const families: { id: string; school_id: string; name: string; family_code: string }[] = []
+  const guardians: { id: string; family_id: string; name: string; phone_e164: string; language: 'ur' | 'en'; opted_out: boolean; profile_id: string | null }[] = []
+  const students: { id: string; school_id: string; family_id: string; name: string; roll_no: string; class: string; section: string }[] = []
+  const fees: { id: string; student_id: string; month: string; amount_due: number; late_fee: number; due_date: string }[] = []
+  const payments: { id: string; fee_id: string; amount: number; reference: string; paid_on: string; verified_at: string; verified_by: string }[] = []
+
+  const addGuardian = (familyId: string, name: string, language: 'ur' | 'en') => guardians.push({
+    id: demoId('guardian', familyId, name), family_id: familyId, name,
+    phone_e164: `+92399${String(guardians.length + 1).padStart(7, '0')}`, language,
+    opted_out: name === OPTED_OUT, profile_id: name === 'Mr. Imran Raza' ? ids.parent : null,
+  })
+
+  const lastMonth = latestDueMonth(today)
+  let made = 0
+  for (const cls of CLASSES) for (const section of SECTIONS) for (let i = 0; i < 6; i++) {
+    let child = NAMED[cls + section]?.[i]
+    if (!child) {
+      const last = LAST[(made * 3 + Math.floor(made / FIRST.length)) % LAST.length]
+      child = { name: `${FIRST[made % FIRST.length]} ${last}`, guardian: made % 2 ? `Mrs. ${WOMEN[made % WOMEN.length]} ${last}` : `Mr. ${MEN[made % MEN.length]} ${last}` }
+      made++
+    }
+    const surname = child.name.split(' ')[1]
+    const familyId = demoId('family', child.family ?? child.name)
+    if (!families.some((f) => f.id === familyId)) {
+      const n = families.length
+      families.push({ id: familyId, school_id: DEMO_SCHOOL_ID, name: `${surname} family`, family_code: child.family === 'raza' ? 'WR-F-1042' : `WR-F-${2101 + n * 7}` })
+      addGuardian(familyId, child.guardian, n % 5 === 4 ? 'en' : 'ur')
+      if (n % 3 === 1 && child.family !== 'raza') {
+        addGuardian(familyId, child.guardian.startsWith('Mr.') ? `Mrs. ${WOMEN[(n + 3) % WOMEN.length]} ${surname}` : `Mr. ${MEN[(n + 4) % MEN.length]} ${surname}`, 'ur')
+      }
+    }
+    const studentId = demoId('student', child.name)
+    students.push({ id: studentId, school_id: DEMO_SCHOOL_ID, family_id: familyId, name: child.name, roll_no: String(i + 1).padStart(2, '0'), class: cls, section })
+
+    for (let back = 2; back >= 0; back--) {
+      const month = addMonths(lastMonth, -back)
+      const feeId = demoId('fee', child.name, back)
+      fees.push({ id: feeId, student_id: studentId, month, amount_due: FEE[cls], late_fee: 500, due_date: addDays(month, 4) })
+      if (back < (UNPAID_MONTHS[child.name] ?? 0)) continue
+      const paidOn = addDays(month, (students.length + back) % 4)
+      payments.push({ id: demoId('payment', child.name, back), fee_id: feeId, amount: FEE[cls], reference: `CH-${month.slice(2, 4)}${month.slice(5, 7)}-${String(students.length).padStart(4, '0')}`, paid_on: paidOn, verified_at: `${paidOn}T11:00:00+05:00`, verified_by: ids.admin })
+    }
+  }
+
+  const yesterday = addDays(today, -1)
+  const audit = (key: string, department: string, text: string, created_at: string) =>
+    ({ id: demoId('audit', key), school_id: DEMO_SCHOOL_ID, actor_id: ids.admin, department, text, created_at })
+  const audit_log = [
+    audit('sara', 'Finance', 'Payment verified by administrator: Sara Raza, Class 3-A, PKR 7,000', `${yesterday}T08:15:00+05:00`),
+    audit('fees', 'Finance', `Fee records checked for ${students.length} students`, `${addDays(today, -2)}T09:30:00+05:00`),
+    audit('codes', 'Records', `Family codes issued to ${families.length} families`, `${addDays(today, -3)}T15:05:00+05:00`),
+  ]
+  return { families, guardians, students, fees, payments, audit_log }
+}
