@@ -2,9 +2,13 @@
 
 ## Now
 
-Part B, phase 2 is built and passes on the laptop. Next: check it on the live site, then plan phase 3 from SPEC.md.
-Live site: https://wise-rise-connect.vercel.app.
+Part B, phase 3 (AI call scripts, checks, approval). Live site: https://wise-rise-connect.vercel.app.
+Plan: `src/lib/ai/{models,gemini}.ts` (one place for model names; 20-second limit, one retry);
+`src/lib/calls/{script,rules,safety}.ts` (prompt and facts, rules in code, second tone check); migration 0006 (daily
+Gemini limit, save and approve a script as database functions); the page /admin/calls; "Phone the parent instead" on
+Finance. Approving records the approval; ringing the parent comes in phase 4.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e`.
+Next: failing tests, then code.
 
 ## Phases
 
@@ -24,10 +28,12 @@ The office page is /ring-test and the phone page is /ring-test/phone
 Phase 1, database, security, logins, layouts: done. 29 unit tests, 10 security tests against the real database, and 8
 browser tests pass; the browser tests also pass on the live site. Screens compared with the design at 1440 and 380 px
 
-Phase 2, finance, approvals, audit log, parent fee card: built. 75 unit tests, 21 database tests and 16 browser tests
-pass on the laptop. Screens compared with the design at 1440 and 380 px
+Phase 2, finance, approvals, audit log, parent fee card: done. 75 unit tests, 21 database tests and 16 browser tests
+pass; the browser tests also pass on the live site (commit 23d4026). Screens compared with the design at 1440 and 380 px
 
-Phases 3 to 7, 7B, and 8 to 11: not started
+Phase 3: started
+
+Phases 4 to 7, 7B, and 8 to 11: not started
 
 ## Decisions
 
@@ -66,6 +72,12 @@ Phases 3 to 7, 7B, and 8 to 11: not started
   by administrator". A test counts "by administrator" lines as approval decisions, and tests are not changed to pass.
 - On phones the Finance and Audit log tables become stacked rows, so no button is hidden off to the side.
 - Sample fee lists are in `sample-data/`, written by `node scripts/make-samples.ts`. Names and numbers are invented.
+- Scripts and the tone check use `gemini-3.8-flash`. Compared on two Urdu scripts with `gemini-helium` and
+  `gemini-3.5-flash-lite`: it wrote the most natural Urdu in about 2.5 seconds, for about $0.001 a script. Its price
+  doubles on 1 January 2027.
+- If a new script breaks a rule, the app asks Gemini for one corrected version before showing it as blocked.
+- Result Day, the parent-teacher meeting and Sports Day fall on fixed weekdays of next month, worked out in code.
+- A fee call can only be written for a student whose records show an overdue month.
 
 ## Problems
 
