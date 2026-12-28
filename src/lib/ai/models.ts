@@ -1,5 +1,6 @@
 // Every Gemini model name in the app. Checked against ai.google.dev on 28 December 2026.
 export const TEXT_MODEL = 'gemini-3.8-flash'
+export const EMBED_MODEL = 'gemini-embedding-2'
 export const VOICE_MODEL = 'gemini-3.8-flash-tts'
 export const VOICE = 'Sulafat'
 

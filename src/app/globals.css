@@ -224,3 +224,24 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .is-online { font-weight: 600; color: var(--green); }
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; margin: 12px 0 4px; } .results dt { font-size: 12px; color: var(--muted); } .results dd { margin: 0; font: 700 22px/1.3 var(--display); }
+
+/* Parent communication and Ask */
+.split-top { align-items: flex-start; } .split-380 { flex: 1 1 380px; min-width: 0; }
+.self-start { align-self: flex-start; }
+.bubble-ask { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 14px; background: var(--teal); color: #FFFFFF; font-size: 14px; }
+.bubble-answer { max-width: 90%; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.bubble-answer p { font-size: 15px; line-height: 1.55; } .bubble-answer small { font-size: 12px; color: var(--muted); }
+.used-cell { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.link-button { padding: 4px 2px; border: 0; background: none; color: var(--teal); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.link-button:disabled { opacity: .5; }
+.doc-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.doc-form :is(input, textarea) { width: 100%; padding: 10px 12px; border: 1px solid var(--line-input); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 400; resize: vertical; }
+.question-list { list-style: none; margin: 0; padding: 0; } .question-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.question-list li > div { min-width: 0; } .question-list p { margin-top: 6px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; } .question-list small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); } .question-list .btn { flex: none; }
+.parent-first { border-top: 1px solid var(--line); }
+.ask-form { display: flex; flex-direction: column; gap: 8px; } .ask-form label { font-size: 13px; font-weight: 600; }
+.ask-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-input); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; }
+.ask-example { min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-input); border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 14px; text-align: start; } .ask-example:disabled { opacity: .55; }
+.answer-card { flex: none; background: var(--cream); display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; } .answer-card p { font-size: 14px; line-height: 1.5; } .answer-card small { font-size: 12px; color: var(--muted); }
+.split-top .pill { font-weight: 400; }
+@media (max-width: 640px) { .doc-table td:last-child { grid-column: 1 / -1; } }

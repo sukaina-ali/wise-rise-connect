@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { answerQuestion, NOT_FOUND, SENSITIVE, type Part } from '@/lib/assistant/answer'
-import { splitDocument } from '@/lib/assistant/split'
+import { hasBrokenUrdu, splitDocument } from '@/lib/assistant/split'
 
 const PARTS: Part[] = [
   { title: 'Fee policy 2026–27', chunk: 'A flat late fee of PKR 500 is added if the monthly fee is not paid by the 5th.' },
@@ -53,6 +53,10 @@ describe('the school assistant', () => {
     const result = await answerQuestion('What is the late fee?', { ask: gemini({ sensitive: 'no' }, { found: true, answer: 'Free!', sources }), search: search() })
     expect(result).toEqual({ outcome: 'not_found', answer: NOT_FOUND, sources: [] })
   })
+  it('never shows a number that is not in the document it names', async () => {
+    const result = await answerQuestion('What is the late fee?', { ask: gemini({ sensitive: 'no' }, { found: true, answer: 'The late fee is PKR 700.', sources: [1] }), search: search() })
+    expect(result.outcome).toBe('not_found')
+  })
   it('does not ask for an answer when no part was found', async () => {
     const ask = gemini({ sensitive: 'no' })
     expect((await answerQuestion('Hello?', { ask, search: async () => [] })).outcome).toBe('not_found')
@@ -68,5 +72,12 @@ describe('the school assistant', () => {
   })
   it('passes a Gemini failure on, so the question can be sent again', async () => {
     await expect(answerQuestion('Hi', { ask: vi.fn().mockRejectedValue(new Error('down')), search: search() })).rejects.toThrow('down')
+  })
+})
+
+describe('words from a PDF', () => {
+  it('spots Urdu that a PDF stores as joined shapes, which comes out backwards', () => {
+    expect(hasBrokenUrdu('۔ںﯿﻨہپ ﺮٹﯾﻮﺳ ﻼﯿﻧ')).toBe(true)
+    expect(hasBrokenUrdu('موسم سرما میں نیلا سویٹر پہنیں۔ Fee: PKR 8,500')).toBe(false)
   })
 })

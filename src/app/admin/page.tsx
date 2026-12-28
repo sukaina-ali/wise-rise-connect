@@ -49,7 +49,7 @@ export default async function DashboardPage() {
             availability always come from records, not the AI. Anything that leaves the school goes to <b>Approvals</b> first,
             and every AI call is approved before it rings.
           </p>
-          <div className="chip-row"><Chip tone="teal">Finance</Chip><Chip tone="teal">AI calls</Chip></div>
+          <div className="chip-row"><Chip tone="teal">Finance</Chip><Chip tone="teal">Parent communication</Chip><Chip tone="teal">AI calls</Chip></div>
         </section>
         <section className="card split-420">
           <h2 className="label">Recent activity</h2>

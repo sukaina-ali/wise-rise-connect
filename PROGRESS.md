@@ -2,8 +2,8 @@
 
 ## Now
 
-Part B, phase 4 is live: 27 of 27 browser tests pass on the live site. Phase 5 (school assistant, documents, escalated
-questions): plan and failing tests written. Next: migration 0009, then the code. Live site: https://wise-rise-connect.vercel.app.
+Part B, phase 5 is built and passes on the laptop. Next: check it on the live site, then plan phase 6 (students and
+families, new family codes, the reset button, the parent join page). Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 2 minutes).
 
 ## Phases
@@ -35,6 +35,9 @@ laptop. The whole story runs in two windows with the real Gemini script and voic
 the dashboard changes by itself. Screens compared with designs 02, 06, 07, 08, 09 and 13
 
 Phases 5 to 7, 7B, and 8 to 11: not started
+
+Phase 5, school assistant, documents, escalated questions: built. 126 unit tests, 48 database tests and 34 browser tests pass
+on the laptop, using the real Gemini. Screens compared with designs 04 and 10
 
 ### Phase 5 plan: school assistant, documents, escalated questions
 
@@ -102,12 +105,14 @@ Phases 5 to 7, 7B, and 8 to 11: not started
   clashing with other tests. BUILD.md says not to change a test to make it pass, so the original line is back and that
   file now runs by itself after the other database tests.
 - Suggestion, not built: a "Done" button on the callback list. SPEC.md asks only for the list.
+- The assistant's answer is shown only if every number in it is in the document it names, or in this week's dates.
+  Anything else goes to the office.
+- Questions the admin tries out on Parent communication are not saved or passed on. A small "Archive" link was added to each
+  document, because SPEC.md asks for archiving and the design has no button for it.
+- The Ask page has a box for typing, which design 10 does not show. The example questions disappear after the first question.
+- One line in a new phase 5 test was reworded to satisfy the type checker. What it checks is the same.
 
 ## Problems
-
-- Not yet proven on the live site: writing a script, approving it and ringing with the real voice in one go. The live test ran
-  after 9 pm, when the app rightly refuses calls, so it placed the call through the database. The full path passes on the
-  laptop. Run the live tests again between 9 am and 9 pm.
 
 - The laptop's C: drive has only 3.7 GB free, and test browsers are still to install.
 - Gemini's free plan reportedly allows only about 10 voice recordings a day (forum reports, not confirmed
@@ -119,7 +124,9 @@ Phases 5 to 7, 7B, and 8 to 11: not started
 - Settled: the school's name in the Urdu voice. Four spellings were each recorded and transcribed twice, and the name
   was heard correctly all eight times. The script's own spelling stays.
 - The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test
-  calls directly in the database, so approving and ringing on the live site must be checked during the day.
+  calls directly in the database, so writing, approving and ringing with the real voice in one go is not yet proven on the live site. It passes on the laptop.
+  Run the live tests again between 9 am and 9 pm.
+- Urdu text inside many PDFs comes out backwards. The app refuses such a PDF and asks the admin to paste the words.
 
 ## For me to check
 

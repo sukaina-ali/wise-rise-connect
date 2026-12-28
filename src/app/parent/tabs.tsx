@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 
-const TABS = [['/parent', 'Home'], ['/parent/calls', 'Calls']]
+const TABS = [['/parent', 'Home'], ['/parent/ask', 'Ask'], ['/parent/calls', 'Calls']]
 
 export function ParentTabs() {
   const path = usePathname(), child = useSearchParams().get('child')

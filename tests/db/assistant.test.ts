@@ -66,7 +66,7 @@ describe('questions', () => {
 describe('a signed-in parent', () => {
   it('cannot read documents, search them, or save a question directly', async () => {
     const parent = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } })
-    await must(parent.auth.signInWithPassword({ email: DEMO_ACCOUNTS.parent.email, password: DEMO_PASSWORD }))
+    expect((await parent.auth.signInWithPassword({ email: DEMO_ACCOUNTS.parent.email, password: DEMO_PASSWORD })).error).toBeNull()
     expect(await must(parent.from('documents').select('id'))).toEqual([])
     expect(await must(parent.from('doc_chunks').select('id'))).toEqual([])
     expect((await parent.rpc('match_chunks', { p_school: DEMO_SCHOOL_ID, p_embedding: point(0), p_count: 5 })).error?.code).toBe('42501')
