@@ -39,6 +39,7 @@ export async function GET(request: Request) {
       callHoursOverride: process.env.CALL_HOURS_OVERRIDE ?? 'missing',
       databaseAddressPresent: Boolean(process.env.SUPABASE_DB_URL),
       region: process.env.VERCEL_REGION ?? 'local',
+      version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'local',
     },
     { status },
   )
