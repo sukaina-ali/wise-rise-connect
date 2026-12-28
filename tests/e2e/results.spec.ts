@@ -41,6 +41,9 @@ test('Gemini drafts comments, the teacher edits one, and the parent sees it only
   test.setTimeout(120_000)
   await teacher.getByRole('button', { name: 'Draft comments with AI' }).click()
   const comment = teacher.getByLabel('Comment for Ali Raza')
+  // The message and the comments must appear together, never the message over empty boxes.
+  const atOnce = await teacher.waitForFunction(() => document.querySelector('[role=status].notice, .notice-red') && [...document.querySelectorAll('textarea')].map((t) => t.value), null, { timeout: 60_000 })
+  expect((await atOnce.jsonValue() as string[]).filter(Boolean).length).toBeGreaterThan(0)
   await expect(comment).toHaveValue(/Ali/, { timeout: 60_000 })
   await comment.fill('Ali scored 71, down from 80. Ten minutes of reading each evening will help.')
   for (const box of await teacher.getByLabel(/^Comment for/).all()) if (!(await box.inputValue())) await box.fill('Good effort this term. Please keep reading at home.')

@@ -2,11 +2,11 @@
 
 ## Now
 
-Part B. Phases 0 to 10 are built and pass on the laptop. Next: check phase 10 on the live site, then finish phase 11 (its plan, its
-unit tests and the rules in src/lib/results, src/lib/meetings and src/lib/notices exist; the database part and the screens do not).
+Part B. All phases, 0 to 11, are built. Next: check phase 11 on the live site, then an independent review of the live app against
+SPEC.md, then hand over.
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
-Each person may make 80 AI requests a day. One full browser run uses about 15 for the admin and 15 for the parent.
+Each person may make 80 AI requests a day. One full browser run uses about 55 of the app's 200.
 The laptop and the live site share one database, so never run browser tests against both at once.
 
 ## Phases
@@ -56,9 +56,11 @@ and the last step, which reloads the demo records. That step ran the laptop's fi
 the database did not. The step works again since phase 10's database part was applied
 
 Phase 10, admissions: built. 161 unit tests for phases 1 to 10 and 90 database tests pass. The 4 new browser tests pass with the real
-Gemini, and so do the login, finance, cover, attendance and reset ones. Screen compared with design 19. Not yet run on the live site
+Gemini, and so do the login, finance, cover, attendance and reset ones. Screen compared with design 19. They also pass on the live site (commit 8851d9f)
 
-Phase 11: not finished
+Phase 11, marks, comments, results, meetings, notices: built. In one full run on the laptop, 179 unit tests, 98 database tests and 69 browser
+tests pass with the real Gemini. The families test under Problems fails, and the one after it is skipped. Screens compared with
+designs 09, 11, 12, 14, 16 and 17. 20 sample comments and summaries were read by the builder: every number and direction was right
 
 Phase 5, school assistant, documents, escalated questions: built. 126 unit tests, 48 database tests and 34 browser tests pass
 on the laptop, using the real Gemini. Screens compared with designs 04 and 10
@@ -255,6 +257,17 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - Admissions: code, not Gemini, writes the greeting, the signature and the sentence that a place can't be promised.
 - One new phase 11 unit test compared "22 Dec 2026" with "22 December 2026", which could never match. It was corrected before it was
   committed. It now compares the full date.
+- Results: parents see marks as soon as the teacher saves them, as in design 11. Comments wait for approval. The page tells the teacher.
+- Results: the AI summary is shown to the parent without a separate approval, as in design 11 and SPEC.md. Code refuses a number that is not
+  the child's, a wrong "improved" or "dropped", an unkind word, and he or she, because the app knows only a name.
+- Comments: a teacher can take a published set back to correct it. Parents then see no comment until it is approved again.
+- Marks and comments has buttons to choose a class and to edit marks, which design 16 does not show.
+- Meetings: the times are 3:30 pm and 4:00 pm on the next school days. A request holds its time until it is declined. The way to
+  meet is called "Online", not "Online (Google Meet)", because any https link works.
+- Meetings and notices for the office are on Parent communication, because the design has no page for them.
+- The "Tomorrow" card in design 09 was not built. SPEC.md asks only for the fee card and notices on Home.
+- One phase 11 database test was corrected after it failed once. It should ask twice for the same meeting time, but read the clock
+  twice, so the times could differ by a millisecond. It now reads the clock once. What it expects is the same.
 - Suggestion, not built: a way to remove a teacher absence that was recorded by mistake.
 
 ## Problems

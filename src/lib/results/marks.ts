@@ -33,6 +33,7 @@ export function readMarks(text: string, students: { id: string; name: string }[]
 const UP = /\b((?<!be )improved|rose|risen|increased|gained|climbed|went up|up from|better than last)\b/i
 const DOWN = /\b(dropped|fell|fallen|declined|decreased|slipped|went down|down from|lower than last)\b/i
 const UNKIND = /\b(lazy|stupid|dull|careless|useless|hopeless|terrible|bad student|failure|worst|disappoint\w*)\b/i
+const HE_SHE = /\b(he|she|him|her|hers|his|himself|herself|son|daughter|boy|girl)\b/i
 const MAX_WORDS = 45
 const numbers = (text: string) => (text.match(/\d+/g) ?? []).map(Number)
 
@@ -41,6 +42,7 @@ function basics(text: string, marks: { before: number | null; now: number | null
   if (!words) return ['It is empty.']
   if (words > MAX_WORDS) reasons.push(`It has ${words} words. The most allowed is ${MAX_WORDS}.`)
   if (UNKIND.test(text)) reasons.push('It uses an unkind word.')
+  if (HE_SHE.test(text)) reasons.push('It guesses he or she. Use the child’s name or “your child”.')
   const known = new Set(marks.flatMap(({ before, now }) => [before, now, Math.abs(change(before, now) ?? now ?? 0)]))
   const invented = numbers(text).filter((n) => !known.has(n))
   if (invented.length) reasons.push(`It says ${invented.join(', ')}, which is not one of this child’s marks.`)
@@ -65,10 +67,11 @@ export function checkSummary(text: string, marks: SubjectMark[]) {
   return reasons
 }
 
-const RULES = `Write in kind, plain, correct English for a parent. Be honest about a low mark, without blame.
+const RULES = `Write in kind, plain, correct British English for a parent. Be honest about a low mark, without blame.
 Use a number only if it is in the marks given. Write any other number as a word, such as ten minutes.
 Say that a mark improved or dropped only when the change given says so. If there is no mark from last term, make no comparison.
-Give one small, practical thing to do at home. Never mention another child, a rank, a prize, a health problem or a reason you do not know.`
+You do not know whether the child is a boy or a girl. Never write he, she, him, her, his, son or daughter: use the child's name, or your child.
+Give one small, practical thing to do at home. You know only the marks, so say nothing about effort, behaviour, or how the child worked. Never mention another child, a rank, a prize, a health problem or a reason you do not know.`
 const COMMENTS = `You draft report card comments for a class teacher. The teacher will edit them.
 ${RULES}
 Write one comment of 12 to 30 words for each numbered child, starting with the child's name. Use only what fits the subject.

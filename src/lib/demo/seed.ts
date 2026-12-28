@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
-import { addDays, addMonths, latestDueMonth, shortDay } from '../dates.ts'
+import { addDays, addMonths, latestDueMonth, longDay, shortDay } from '../dates.ts'
+import { isOpen, meetingSlots } from '../meetings/slots.ts'
+import { LAST_TERM, SUBJECTS, TERM } from '../results/marks.ts'
 import { feeMessage } from '../finance/messages.ts'
 import { DEMO_SCHOOL_ID } from './accounts.ts'
 
@@ -53,6 +55,13 @@ const TEACHERS: [name: string, subject: string, looksAfter: string, day: string]
   ['Mr. Faraz Ahmed', 'English', '7B', '6A - - 7B 8B -'], ['Ms. Nida Pervez', 'Maths', '4A', '- - 4A - 3A -'],
   ['Ms. Sadia Noor', 'Urdu', '5A', '- 5B 5A - - 5B'], ['Ms. Amna Javed', 'English', '3B', '- - - - - -'], ['Mr. Usman Shah', 'Science', '', ''],
 ]
+
+// Marks last term and this term. The design's children have the design's marks; the others get made-up ones that never change.
+const MARKS: Record<string, [before: number, now: number]> = {
+  'Ali Raza/English': [80, 71], 'Ali Raza/Maths': [85, 88], 'Ali Raza/Science': [82, 84], 'Ali Raza/Urdu': [78, 79], 'Saad Qureshi/English': [82, 84], 'Areeba Khan/English': [58, 66],
+  'Daniyal Butt/English': [88, 90], 'Ayesha Malik/English': [79, 77], 'Hassan Ali/English': [65, 59],
+  'Sara Raza/English': [88, 90], 'Sara Raza/Maths': [75, 76], 'Sara Raza/Science': [80, 82], 'Sara Raza/Urdu': [84, 85],
+}
 
 /** The same name always gives the same id, so links keep working after a reset. */
 export function demoId(...parts: (string | number)[]) {
@@ -164,5 +173,18 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
     id: demoId('enquiry', child_name), school_id: DEMO_SCHOOL_ID, guardian_name, phone_e164: `+92399700000${i + 1}`, child_name, class: cls, note, status, created_at: `${addDays(today, -1 - i * 2)}T10:20:00+05:00`,
   }))
   const tasks = [{ id: demoId('task', 'Zara'), school_id: DEMO_SCHOOL_ID, enquiry_id: demoId('enquiry', 'Zara'), due_on: today, created_by: ids.admin }]
-  return { teachers, timetable_slots, teacher_absences, enquiries, tasks, families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
+  const marks = students.flatMap((s) => SUBJECTS.flatMap((subject) => {
+    const n = parseInt(demoId('mark', s.name, subject).slice(0, 6), 16), before = 55 + (n % 38), [last, now] = MARKS[`${s.name}/${subject}`] ?? [before, before - 6 + (Math.floor(n / 50) % 13)]
+    return [{ id: demoId('mark', s.name, subject, 0), school_id: DEMO_SCHOOL_ID, student_id: s.id, subject, term: LAST_TERM, score: last }, { id: demoId('mark', s.name, subject, 1), school_id: DEMO_SCHOOL_ID, student_id: s.id, subject, term: TERM, score: now }]
+  }))
+  const comment_sets = [{ id: demoId('comments', '3A'), school_id: DEMO_SCHOOL_ID, teacher_id: demoId('teacher', 'Ms. Amna Javed'), class: '3', section: 'A', subject: 'English', term: TERM, status: 'published' }]
+  const comments = [{ id: demoId('comment', 'Sara Raza'), set_id: comment_sets[0].id, student_id: child('Sara Raza').student.id, body: 'Sara reads with confidence and helps others in class.' }]
+  const saad = child('Saad Qureshi')
+  const meetings = [{ id: demoId('meeting', 'saad'), school_id: DEMO_SCHOOL_ID, guardian_id: saad.guardian.id, student_id: saad.student.id, teacher_id: demoId('teacher', 'Mrs. Hina Aslam'), mode: 'in_person', starts_at: meetingSlots(today)[0], reason: 'Reading progress', created_at: `${yesterday}T17:40:00+05:00` }]
+  // Two class notices, on the next school days.
+  const openDays = Array.from({ length: 90 }, (_, i) => addDays(today, i + 2)).filter(isOpen)
+  const notices = ([['5', 'B', 'Story writing competition', `Entries due ${longDay(openDays[3])}`], ['3', 'A', 'Bring a small plant for science', longDay(openDays[1])]] as const).map(([cls, section, title, body], i) => ({
+    id: demoId('notice', title), school_id: DEMO_SCHOOL_ID, class: cls, section, title, body, status: 'published', created_by: ids.admin, published_at: `${addDays(today, -5 - i)}T09:00:00+05:00`,
+  }))
+  return { teachers, timetable_slots, teacher_absences, enquiries, tasks, marks, comment_sets, comments, meetings, notices, families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
 }

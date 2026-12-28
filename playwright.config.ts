@@ -23,7 +23,9 @@ export default defineConfig({
     { name: 'joining', testMatch: /joining\.spec/, dependencies: ['login'] },
     { name: 'cover', testMatch: /cover\.spec/, dependencies: ['login'] },
     { name: 'admissions', testMatch: /admissions\.spec/, dependencies: ['login'] },
-    { name: 'quiet-office', testMatch: /quiet-office\.setup/, dependencies: ['ringing', 'calls', 'finance', 'assistant', 'joining', 'attendance', 'cover', 'admissions'] },
+    // The parent's results and meetings, away from the call tests, which use the same parent.
+    { name: 'results', testMatch: /results\.spec/, dependencies: ['login'] },
+    { name: 'quiet-office', testMatch: /quiet-office\.setup/, dependencies: ['ringing', 'calls', 'finance', 'assistant', 'joining', 'attendance', 'cover', 'admissions', 'results'] },
     // Two windows with pretend microphones. The same parent is used by the call tests, so it waits for them.
     { name: 'live', testMatch: /live\.spec/, dependencies: ['quiet-office'], use: { launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
     { name: 'live-laptop', testMatch: /live-laptop\.spec/, dependencies: ['live'], use: { launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },

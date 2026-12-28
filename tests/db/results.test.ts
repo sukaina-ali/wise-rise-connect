@@ -79,7 +79,8 @@ describe('report card comments', () => {
   })
 })
 describe('meetings', () => {
-  const at = (hours: number) => new Date(Date.now() + 86_400_000 + hours * 3_600_000).toISOString()
+  const tomorrow = Date.now() + 86_400_000 // read once, so the same hour is always exactly the same moment
+  const at = (hours: number) => new Date(tomorrow + hours * 3_600_000).toISOString()
   const ask = (kid: string, p_starts: string, p_teacher: string | null = hina, p_mode = 'in_person') => server.rpc('request_meeting', { p_guardian: kids[kid].guardian, p_student: kids[kid].id, p_teacher, p_mode, p_starts, p_reason: 'Reading' })
   const settle = (p_id: string, p_decision: string, p_teacher: string | null = hina, p_link: string | null = null) => server.rpc('decide_meeting', { p_school: school, p_actor: null, p_teacher, p_id, p_decision, p_link })
   it('one slot can’t be booked twice, even at the same moment, until it is declined', async () => {

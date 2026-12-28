@@ -35,6 +35,10 @@ describe('checking a comment', () => {
     expect(checkComment('word '.repeat(60), ali)).not.toEqual([])
     expect(checkComment(' ', ali)).not.toEqual([])
   })
+  it('never guesses he or she, because the app knows only a name', () => {
+    for (const text of ['Ali scored 71. Daily reading will help him.', 'Ali scored 71. She reads well.', 'Ali kept his mark at 71.']) expect(checkComment(text, ali).join()).toContain('he or she')
+    expect(checkSummary('Maths is strong. Her English dropped.', [{ subject: 'English', before: 80, now: 71 }, { subject: 'Maths', before: 85, now: 88 }]).join()).toContain('he or she')
+  })
   it('makes no comparison when last term has no mark', () => {
     expect(checkComment('Ali improved to 71.', { ...ali, before: null })).not.toEqual([])
     expect(checkComment('Ali scored 71. Daily reading will help.', { ...ali, before: null })).toEqual([])
