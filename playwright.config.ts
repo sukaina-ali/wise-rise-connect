@@ -21,8 +21,10 @@ export default defineConfig({
     { name: 'calls', testMatch: /calls\.spec/, dependencies: ['login'] },
     { name: 'assistant', testMatch: /assistant\.spec/, dependencies: ['login'] },
     { name: 'joining', testMatch: /joining\.spec/, dependencies: ['login'] },
+    // Two windows with pretend microphones. The same parent is used by the call tests, so it waits for them.
+    { name: 'live', testMatch: /live\.spec/, dependencies: ['ringing', 'calls'], use: { launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
     // Replaces every record, so it runs after the ones above.
-    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining'] },
+    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining', 'live'] },
     { name: 'evals', testMatch: /evals\.spec/, dependencies: ['reset'] },
     // One test here has a line that can't pass yet (see PROGRESS.md), so nothing waits for it.
     { name: 'families', testMatch: /families\.spec/, dependencies: ['reset'] },

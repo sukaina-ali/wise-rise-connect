@@ -76,6 +76,21 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 4. README as listed in SPEC.md, with costs worked out from measured use.
 5. Tests: the address refuses a missing or wrong token, and leaves calls and questions as they were.
 
+### Phase 7B plan: live voice call
+
+1. Database: a live call is a row in `calls` with kind 'live', who started it, which admin is in it, and the times. The
+   database decides who is in the call, refuses a second call ("busy"), and never stores any sound or words.
+2. A private channel for each call. Only that parent and that admin can join it. It carries the connection details (WebRTC).
+   The sound goes straight between the two browsers.
+3. The parent sees whether an admin is online. If nobody is, or nobody answers, the parent can ask for a callback, which
+   goes on the dashboard's callback list.
+4. Office: "Call" on the callback list and on Students and families, for guardians who are in the app. An incoming call shows
+   on every office page. School calls follow 9 am to 9 pm.
+5. Both sides: accept, decline, mute, hang up and a timer. Closing the page ends it for both. Both pages report every 20
+   seconds that they are still there, so a crashed page can't leave a parent "busy".
+6. No connection within 20 seconds: say so, log it as failed, suggest Wi-Fi.
+7. Tests: rules and privacy in the database; two browser windows with fake microphones.
+
 ## Decisions
 
 - Added `SUPABASE_DB_URL` to the variables in SPEC.md. It is needed to apply migrations from the laptop.
