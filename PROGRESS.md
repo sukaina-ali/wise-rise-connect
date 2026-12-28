@@ -2,12 +2,8 @@
 
 ## Now
 
-Part A (setup), step 4: GitHub is connected (private repo `sukaina-ali/wise-rise-connect`).
-Supabase is finished: publishable key, secret key and database connection all tested and working.
-Gemini key tested and working; EVAL_TOKEN is filled. The owner approved up to about $5 of testing on the paid key.
-The owner approved the Urdu voice (Sulafat). A tiny setup app and migration 0001 work on the laptop.
-Waiting for the owner to import the repo in Vercel with six variables. Next: check the live `/api/health` with
-the EVAL_TOKEN header, then ask the SPEC.md questions.
+Part A (setup), step 7: asking the owner the open SPEC.md questions. GitHub, Supabase, Gemini and Vercel all work.
+Live site: https://wise-rise-connect.vercel.app. Next: record the answers, say setup is finished, start phase 0.
 
 ## Phases
 
@@ -15,9 +11,11 @@ Part A
 - Step 1, read the docs and click through the prototype: done (all admin, teacher and parent screens)
 - Step 2, check the laptop: done. Node 24.22.1, npm 11.19.1, Git 2.56, Python 3.14.8
 - Step 3, Git, .gitignore, .env.example, PROGRESS.md: done
-- Step 4: GitHub, Supabase and the Gemini key done. Vercel not started
-- Steps 5 and 6: keys tested and migration 0001 applied from the laptop. Live site not checked yet
-- Steps 7 and 8: not started
+- Step 4, accounts: done. Every push to `main` deploys
+- Step 5, settings: done. On the live site the database, secret key and Gemini key answer, and
+  `SUPABASE_DB_URL` is absent
+- Step 6, whole path: done. Migration 0002 and commit 4d3bf06 were live 25 seconds after the push
+- Step 7: in progress. Step 8: not started
 
 Phases 0 to 7, 7B, and 8 to 11: not started
 
@@ -33,6 +31,15 @@ Phases 0 to 7, 7B, and 8 to 11: not started
 - Voice model tested: `gemini-3.8-flash-tts`, voice Sulafat. It returns a finished WAV (24 kHz), so no header is
   added. One 22.6-second call used 560 audio tokens, about $0.005, and took 7.9 seconds to make.
 - Migrations: `npm run db:migrate` applies new files in `supabase/migrations` and records them in the database.
+- Browser tests use the Chrome or Edge already on the laptop, to save disk space.
+- Urdu calls are written in Urdu script. English is used when the guardian's language is `en`.
+- The parent's fee card gets an "I have paid" button, because `payment_claims` needs a way in. It never changes
+  the balance.
+- `amount_paid` in an imported fee list counts as a payment verified by the admin who imported it.
+- There is no principal login. Escalated accounts wait in Approvals, marked for the principal.
+- The "Tomorrow" card on the parent's Home is left out. SPEC.md has no data for it.
+- Teachers can sign in from phase 1 and see a short notice until phase 8 builds their screens.
+- The login screen keeps the three role cards. Choosing one fills in that demo email.
 
 ## Problems
 
