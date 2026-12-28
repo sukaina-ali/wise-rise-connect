@@ -20,6 +20,9 @@ export default defineConfig({
     { name: 'finance', testMatch: /finance\.spec/, dependencies: ['login'] },
     { name: 'calls', testMatch: /calls\.spec/, dependencies: ['login'] },
     { name: 'assistant', testMatch: /assistant\.spec/, dependencies: ['login'] },
+    { name: 'families', testMatch: /families\.spec/, dependencies: ['login'] },
+    // Replaces every record, so it runs after all the others.
+    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'families'] },
   ],
   webServer: process.env.BASE_URL
     ? undefined

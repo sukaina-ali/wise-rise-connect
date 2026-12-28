@@ -51,6 +51,17 @@ on the laptop, using the real Gemini. Screens compared with designs 04 and 10
    (design 10). A question that can't be sent stays in the box.
 5. Tests: splitting, answer rules, privacy between schools and parents, and both screens in a browser.
 
+### Phase 6 plan: students and families, joining, reset, finished dashboard
+
+1. Students and families (design 21): choose class and section, see each family's code, children and guardians. "New code"
+   asks first, then the old code stops working at once.
+2. Join page: a parent gives the family code, the phone number the school already has, an email and a password. Both the code
+   and the phone must match a guardian who has not joined. Wrong tries are limited. A joined parent signs in with their email.
+3. Reset button for the admin on the dashboard, with a confirmation. It reloads the made-up records and keeps every login.
+   A parent whose link was reset can join again with the same account. Saved search numbers are reused, so it costs nothing.
+4. Dashboard: compare with design 02 once more and finish what is missing for the phases built so far.
+5. Tests: codes and joining in the database, all three flows in a browser. The reset test runs last, on its own.
+
 ## Decisions
 
 - Added `SUPABASE_DB_URL` to the variables in SPEC.md. It is needed to apply migrations from the laptop.
