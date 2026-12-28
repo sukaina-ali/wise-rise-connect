@@ -9,14 +9,19 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
-    "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test": "vitest run --project unit",
+    "test:e2e": "playwright test",
+    "live:wait": "node --env-file=.env.local scripts/wait-live.mjs",
+    "test:db": "vitest run --project db",
+    "db:seed": "node --env-file=.env.local scripts/seed.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

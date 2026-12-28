@@ -2,11 +2,12 @@
 
 ## Now
 
-Part B, phase 0 (ring test). Live site: https://wise-rise-connect.vercel.app.
-Plan: an office page and a phone page joined by Supabase Realtime. The phone taps "Turn on calls" once, the office
-sees it online and rings it, the phone accepts or declines, and 30 seconds without an answer becomes "No answer".
-Unit tests for the timing rules, then a two-window browser test. Next: write the tests, see them fail, commit.
-The test pages are removed in phase 4, when real calls replace them.
+Part B, phase 1 (database, security rules, seed data, three logins, design tokens, layouts).
+Live site: https://wise-rise-connect.vercel.app.
+Plan: migration 0003 creates every core table with Row Level Security. Signed-in people can only read; all writes go
+through server code. `src/lib/demo/seed.ts` builds invented data relative to today, and `load_demo_data` swaps it in
+as one step, so the reset button can reuse it. Then the login page and the admin, teacher and parent layouts.
+Next: failing tests in tests/unit/{dates,seed}.test.ts, tests/db/rls.test.ts and tests/e2e/login.spec.ts, then code.
 
 ## Phases
 
@@ -20,7 +21,10 @@ Part A
 - Step 6, whole path: done. Migration 0002 and commit 4d3bf06 were live 25 seconds after the push
 - Steps 7 and 8: done. The owner has left and Part B has started
 
-Phases 0 to 7, 7B, and 8 to 11: not started
+Phase 0, ring test: done. 7 unit tests and 3 two-window browser tests pass on the laptop and on the live site.
+The office page is /ring-test and the phone page is /ring-test/phone
+
+Phases 1 to 7, 7B, and 8 to 11: not started
 
 ## Decisions
 
@@ -47,6 +51,9 @@ Phases 0 to 7, 7B, and 8 to 11: not started
 - Owner's answer: the admin gets a "Reset demo data" button, with a confirmation. This is an addition to SPEC.md.
 - Owner's answer: parents can create an account on a join page with their family code. Also an addition. Because
   strangers can then sign up, Gemini also needs one daily limit for the whole app, not only per user.
+- `payments` has an extra `paid_on` date. Without it, a payment made on time but verified late would get a late fee.
+- Demo phone numbers start with +92399, a prefix chosen because it does not appear to be in use.
+- Nobody can change the password or email of the three demo logins, because their password is public.
 
 ## Problems
 
@@ -62,4 +69,5 @@ Phases 0 to 7, 7B, and 8 to 11: not started
 
 ## For me to check
 
-Nothing yet.
+- Ring your real phone: open /ring-test on the laptop and /ring-test/phone on the phone, tap "Turn on calls", then
+  "Ring the phone". Check that you hear the ringtone.
