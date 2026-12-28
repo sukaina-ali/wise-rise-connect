@@ -99,6 +99,21 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 6. No connection within 20 seconds: say so, log it as failed, suggest Wi-Fi.
 7. Tests: rules and privacy in the database; two browser windows with fake microphones.
 
+### Phase 8 plan: teacher login, attendance, absence calls
+
+1. Database: `teachers`, `timetable_slots` (a recorded free period is a row without a class, so "no record" is different from
+   "free") and `attendance` (one row per student per day). Teachers can read only students in their own classes, and still
+   nothing about money, guardians or calls.
+2. Submitting saves the whole class, locks it, and puts one absence call per absent child in Approvals, all in one step. The
+   attendance row and its call are tied together, so submitting twice, or again after a reopening, can't make two calls.
+3. Gemini then writes each script with the usual checks. If it can't, the card in Approvals says so and has a button to
+   write it again. An absence is never lost because the AI was slow.
+4. Approving uses the same rules as every AI call, and is refused if the absence is not from today or was corrected.
+   A child marked present after a reopening has the waiting call withdrawn.
+5. A guardian who opted out gets no call. The office is told to contact them another way.
+6. Teacher screens: Today (design 14, only the attendance card for now) and Attendance (design 15). The office reopens a
+   submitted class on Students and families.
+
 ## Decisions
 
 - Added `SUPABASE_DB_URL` to the variables in SPEC.md. It is needed to apply migrations from the laptop.
