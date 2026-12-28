@@ -66,6 +66,16 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 4. Dashboard: compare with design 02 once more and finish what is missing for the phases built so far.
 5. Tests: codes and joining in the database, all three flows in a browser. The reset test runs last, on its own.
 
+### Phase 7 plan: error handling, evaluation, README
+
+1. One address, /api/eval, that needs EVAL_TOKEN. It uses the app's own code to write a script, check an edited script, answer
+   a question, and say whether a call would be blocked. It saves nothing and rings nobody.
+2. evals/golden_set.json: 20 cases, written before the first run. evals/run_evals.py calls the live app and checks each answer
+   with its own rules, not the app's, then writes evals/results.md. A failure stays in the results.
+3. Error pages for every part of the app, including the ones before sign-in, each with a way to try again.
+4. README as listed in SPEC.md, with costs worked out from measured use.
+5. Tests: the address refuses a missing or wrong token, and leaves calls and questions as they were.
+
 ## Decisions
 
 - Added `SUPABASE_DB_URL` to the variables in SPEC.md. It is needed to apply migrations from the laptop.

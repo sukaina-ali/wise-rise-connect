@@ -23,6 +23,7 @@ export default defineConfig({
     { name: 'joining', testMatch: /joining\.spec/, dependencies: ['login'] },
     // Replaces every record, so it runs after the ones above.
     { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining'] },
+    { name: 'evals', testMatch: /evals\.spec/, dependencies: ['reset'] },
     // One test here has a line that can't pass yet (see PROGRESS.md), so nothing waits for it.
     { name: 'families', testMatch: /families\.spec/, dependencies: ['reset'] },
   ],
