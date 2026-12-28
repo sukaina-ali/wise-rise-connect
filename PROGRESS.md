@@ -3,7 +3,9 @@
 ## Now
 
 Part A (setup), step 4: GitHub is connected (private repo `sukaina-ali/wise-rise-connect`).
-Next: create the Supabase project, then the Gemini key, then Vercel.
+Supabase project exists. Publishable key and database connection tested and working (Postgres 17, empty).
+The secret key in `.env.local` is cut short and refused: waiting for the owner to copy the full key.
+Next: retest the secret key, then the Gemini key, then Vercel.
 
 ## Phases
 
@@ -24,6 +26,8 @@ Phases 0 to 7, 7B, and 8 to 11: not started
 
 - New Supabase projects give a "publishable" and a "secret" key in place of "anon" and "service_role".
   They go in the same two variables named in SPEC.md.
+- The Supabase project is in Sydney (ap-southeast-2), not Mumbai. Run the Vercel functions in Sydney (`syd1`) so
+  they sit next to the database.
 
 ## Problems
 
