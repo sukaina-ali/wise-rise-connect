@@ -19,6 +19,7 @@ console.log('signed in as', DEMO_ACCOUNTS[role as keyof typeof DEMO_ACCOUNTS]?.e
 for (const path of paths) for (const [size, width, height] of [['laptop', 1440, 1000], ['phone', 380, 760]] as const) {
   await page.setViewportSize({ width, height })
   await page.goto(`/${path}`, { waitUntil: 'networkidle' })
+  await page.waitForFunction(() => !document.querySelector('.skeleton'))
   await page.addStyleTag({ content: 'nextjs-portal { display: none }' })
   await page.screenshot({ path: `${folder}/${path.replace(/\W+/g, '-').replace(/^-/, '')}-${size}.png`, fullPage: size === 'phone' })
 }

@@ -7,9 +7,17 @@ import { userClient } from '@/lib/supabase/server'
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireRole('admin')
   const supabase = await userClient()
-  const { count } = await supabase.from('students').select('id', { count: 'exact', head: true })
+  const [{ count }, { count: waiting }] = await Promise.all([
+    supabase.from('students').select('id', { count: 'exact', head: true }),
+    supabase.from('approvals').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+  ])
+  const groups = [
+    { heading: 'Overview', links: [{ href: '/admin', label: 'Dashboard' }, { href: '/admin/approvals', label: 'Approvals', badge: waiting ?? 0 }] },
+    { heading: 'Departments', links: [{ href: '/admin/finance', label: 'Finance' }] },
+    { heading: 'Records', links: [{ href: '/admin/audit', label: 'Audit log' }] },
+  ]
   return (
-    <StaffShell app="Operations" groups={[{ heading: 'Overview', links: [{ href: '/admin', label: 'Dashboard' }] }]}
+    <StaffShell app="Operations" groups={groups}
       foot={<>{count !== null && <div>{count.toLocaleString('en-US')} students · Classes 3–8</div>}<div>{formatDay(dayInKarachi(new Date()))}</div></>}>
       {children}
     </StaffShell>

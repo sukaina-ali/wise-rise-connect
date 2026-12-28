@@ -1,0 +1,11 @@
+family_code,guardian_name,phone,language,student_name,class,section,month,amount_due,amount_paid,due_date
+WR-F-5001,Mr. Arif Dar,0399 0100001,ur,Abeer Dar,3,A,2026-12,7000,7000,2026-12-05
+WR-F-5002,Mrs. Bushra Janjua,0399 0100002,ur,Danish Janjua,4,A,2026-12,8000,8000,2026-12-05
+WR-F-5003,Mr. Adnan Niazi,12345,ur,Esha Niazi,5,A,2026-12,8500,0,2026-12-05
+WR-F-5004,Mrs. Saima Soomro,0399 0100004,en,Fahad Soomro,6,A,2026-12,8500,8500,2026-12-05
+WR-F-5005,Mr. Faisal Gill,0399 0100005,fr,Gulrukh Gill,7,A,2026-12,8500,8500,2026-12-05
+WR-F-5006,Mrs. Huma Kiani,0399 0100006,ur,Hadiya Kiani,8,A,2026-12,9000,9000,2026-12-05
+WR-F-5007,Mr. Arif Paracha,0399 0100007,ur,Ismail Paracha,3,B,2026-12,7000,7000,2026-13-05
+WR-F-5008,Mrs. Bushra Dar,0399 0100008,en,Javeria Dar,4,B,2026-12,8000,8000,2026-12-05
+WR-F-5009,Mr. Adnan Janjua,0399 0100009,ur,Kabir Janjua,5,B,2026-12,eight thousand,0,2026-12-05
+WR-F-5010,Mrs. Saima Niazi,0399 0100010,ur,Laraib Niazi,6,B,2026-12,8500,8500,2026-12-05

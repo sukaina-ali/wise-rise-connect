@@ -13,9 +13,11 @@ export default defineConfig({
   use: { baseURL, channel: 'chrome', screenshot: 'only-on-failure' },
   // These tests share one demo school, so files that change records run after the ones that only read them.
   projects: [
-    { name: 'fresh-data', testMatch: /fresh-data\.setup/ },
-    { name: 'read', testMatch: /(login|ring)\.spec/, dependencies: ['fresh-data'] },
-    { name: 'finance', testMatch: /finance\.spec/, dependencies: ['read'] },
+    { name: 'fresh-data', testMatch: /fresh-data\.setup/, teardown: 'tidy-up' },
+    { name: 'tidy-up', testMatch: /fresh-data\.setup/ },
+    { name: 'ring', testMatch: /ring\.spec/, dependencies: ['login'] },
+    { name: 'login', testMatch: /login\.spec/, dependencies: ['fresh-data'] },
+    { name: 'finance', testMatch: /finance\.spec/, dependencies: ['login'] },
   ],
   webServer: process.env.BASE_URL
     ? undefined

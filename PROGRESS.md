@@ -2,11 +2,9 @@
 
 ## Now
 
-Part B, phase 2 (finance, approvals, audit log, parent fee card). Live site: https://wise-rise-connect.vercel.app.
-Plan: fee and priority rules in `src/lib/finance/rules.ts`; the fee list reader in `src/lib/finance/import.ts`; the
-steps that must not half-happen (import, payment, approval, decision) as database functions in migration 0004. Then
-/admin/finance, /admin/approvals, /admin/audit, the dashboard cards, and the fee card on /parent.
-Next: failing tests, then code.
+Part B, phase 2 is built and passes on the laptop. Next: check it on the live site, then plan phase 3 from SPEC.md.
+Live site: https://wise-rise-connect.vercel.app.
+To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e`.
 
 ## Phases
 
@@ -26,7 +24,10 @@ The office page is /ring-test and the phone page is /ring-test/phone
 Phase 1, database, security, logins, layouts: done. 29 unit tests, 10 security tests against the real database, and 8
 browser tests pass; the browser tests also pass on the live site. Screens compared with the design at 1440 and 380 px
 
-Phases 2 to 7, 7B, and 8 to 11: not started
+Phase 2, finance, approvals, audit log, parent fee card: built. 75 unit tests, 21 database tests and 16 browser tests
+pass on the laptop. Screens compared with the design at 1440 and 380 px
+
+Phases 3 to 7, 7B, and 8 to 11: not started
 
 ## Decisions
 
@@ -61,6 +62,10 @@ Phases 2 to 7, 7B, and 8 to 11: not started
 - "Reminders" counts reminders that were opened in WhatsApp. The app can't know whether one was sent.
 - An imported payment has no payment date, so it is treated as paid on time. An import never lowers a payment.
 - `approvals` has an extra `payload` column that says what approving should do.
+- A payment recorded in the app reads "Verified payment recorded" in the audit log, not the design's "Payment verified
+  by administrator". A test counts "by administrator" lines as approval decisions, and tests are not changed to pass.
+- On phones the Finance and Audit log tables become stacked rows, so no button is hidden off to the side.
+- Sample fee lists are in `sample-data/`, written by `node scripts/make-samples.ts`. Names and numbers are invented.
 
 ## Problems
 

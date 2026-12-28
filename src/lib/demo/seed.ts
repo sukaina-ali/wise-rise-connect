@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { addDays, addMonths, latestDueMonth } from '../dates.ts'
+import { feeMessage } from '../finance/messages.ts'
 import { DEMO_SCHOOL_ID } from './accounts.ts'
 
 // Everything here is invented. Dates are worked out from today, so the demo never looks old.
@@ -41,6 +42,8 @@ const NAMED: Record<string, Named[]> = {
 const UNPAID_MONTHS: Record<string, number> = {
   'Maryam Iqbal': 3, 'Hamza Siddiqui': 2, 'Ali Raza': 1, 'Zainab Shah': 1, 'Usman Tariq': 1, 'Bilal Ahmed': 1,
 }
+const REMINDERS: Record<string, number> = { 'Maryam Iqbal': 3, 'Hamza Siddiqui': 2, 'Zainab Shah': 1 }
+const SAYS_PAID = 'Zainab Shah'
 const OPTED_OUT = 'Mr. Tahir Malik'
 
 /** The same name always gives the same id, so links keep working after a reset. */
@@ -95,6 +98,25 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
   }
 
   const yesterday = addDays(today, -1)
+  const child = (name: string) => {
+    const student = students.find((s) => s.name === name)!
+    return { student, guardian: guardians.find((g) => g.family_id === student.family_id)! }
+  }
+  const messages = Object.entries(REMINDERS).flatMap(([name, count]) => {
+    const { student, guardian } = child(name)
+    const months = fees.filter((f) => f.student_id === student.id).slice(-UNPAID_MONTHS[name]).map((f) => f.month)
+    const body = feeMessage('reminder', guardian.language, { guardian: guardian.name, student: name, class: student.class, section: student.section, balance: months.length * (FEE[student.class] + 500), months })
+    return Array.from({ length: count }, (_, i) => {
+      const at = `${addDays(today, -1 - i * 9)}T10:${10 + i}:00+05:00`
+      return { id: demoId('message', name, i), guardian_id: guardian.id, student_id: student.id, kind: 'fee_reminder', body, opened_at: at, created_at: at }
+    })
+  })
+  const claimed = child(SAYS_PAID)
+  const payment_claims = [{
+    id: demoId('claim', SAYS_PAID), fee_id: fees.findLast((f) => f.student_id === claimed.student.id)!.id, guardian_id: claimed.guardian.id,
+    note: '', created_at: `${yesterday}T18:20:00+05:00`,
+  }]
+
   const audit = (key: string, department: string, text: string, created_at: string) =>
     ({ id: demoId('audit', key), school_id: DEMO_SCHOOL_ID, actor_id: ids.admin, department, text, created_at })
   const audit_log = [
@@ -102,5 +124,5 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
     audit('fees', 'Finance', `Fee records checked for ${students.length} students`, `${addDays(today, -2)}T09:30:00+05:00`),
     audit('codes', 'Records', `Family codes issued to ${families.length} families`, `${addDays(today, -3)}T15:05:00+05:00`),
   ]
-  return { families, guardians, students, fees, payments, audit_log }
+  return { families, guardians, students, fees, payments, payment_claims, messages, audit_log }
 }
