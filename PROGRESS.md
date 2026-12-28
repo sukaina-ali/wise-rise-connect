@@ -59,8 +59,8 @@ Phase 10, admissions: built. 161 unit tests for phases 1 to 10 and 90 database t
 Gemini, and so do the login, finance, cover, attendance and reset ones. Screen compared with design 19. They also pass on the live site (commit 8851d9f)
 
 Independent review, 29 December: 3 serious, 6 medium and 4 small findings. All are fixed except open sign-up in Supabase, which only
-the owner can switch off. Full run on the live site (commit 4242f71): 76 browser tests pass, the families test under Problems fails and
-the one after it is skipped. 191 unit tests and 106 database tests pass.
+the owner can switch off. Full run on the live site (commit 4242f71): 76 browser tests passed and one families test failed
+because of a badly written line in it. With the owner's yes that line was corrected, and all 4 families tests now pass on the live site. 191 unit tests and 106 database tests pass.
 
 Phase 11, marks, comments, results, meetings, notices: built. In one full run on the laptop, 179 unit tests, 98 database tests and 69 browser
 tests pass with the real Gemini. The families test under Problems fails, and the one after it is skipped. Screens compared with
@@ -280,14 +280,12 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
   because nobody checked it. One parent can send 100 questions a day.
 - Review: "No payment found" was added in Finance, so "I have paid" can be answered. No balance changes, and the parent can say it again.
 - Review: a call script may have a year only straight after a month. Any other number from 100 up counts as an amount.
+- tests/e2e/families.spec.ts, line 60, was corrected with the owner's yes. It looked for the only "alert" on the page, but Next.js always
+  adds a hidden one. It still checks that the old code is refused with the same words.
 - Suggestion, not built: a way to remove a teacher absence that was recorded by mistake.
 
 ## Problems
 
-- One browser test fails because its own line is badly written, not because of the app: tests/e2e/families.spec.ts, line 60.
-  It looks for the only "alert" on the page, but Next.js always adds a hidden one, so no version of the app can pass it. The
-  fix is to write `getByRole('alert').filter({ hasText: 'do not match' })`. BUILD.md says not to change a test to make it pass,
-  so it waits for the owner's yes. tests/e2e/joining.spec.ts checks the same flow, and more, and passes.
 - The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test calls
   directly in the database, so writing, approving and ringing with the real voice in one go is not yet proven on the live
   site. It passes on the laptop. Run the live tests again between 9 am and 9 pm.
@@ -313,7 +311,6 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - Switch off open sign-up in Supabase, which this app does not need. The review found no data exposed by it. Open supabase.com, your
   project, then Authentication, then "Sign In / Providers", turn off "Allow new users to sign up", and save. Parents can still
   join with their family code, because the server makes their login.
-- May I correct one line of a test? It is explained in the first point under Problems.
 - Try a live call with two real devices. Sign in as the admin on the laptop and as the parent on the phone. On the phone open
   Calls and tap "Call the school". Allow the microphone on both and tap Accept on the laptop. Check that you hear each other.
   Then try once more with the phone on mobile data instead of Wi-Fi.

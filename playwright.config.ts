@@ -37,7 +37,7 @@ export default defineConfig({
     { name: 'evals', testMatch: /evals\.spec/, dependencies: ['reset'] },
     // Changes many records, so it runs after the tests that count them.
     { name: 'review', testMatch: /review\.spec/, dependencies: ['online'] },
-    // One test here has a line that can't pass yet (see PROGRESS.md), so nothing waits for it.
+    // Gives a family a new code and joins with it, so it runs last.
     { name: 'families', testMatch: /families\.spec/, dependencies: ['review'] },
   ],
   webServer: process.env.BASE_URL

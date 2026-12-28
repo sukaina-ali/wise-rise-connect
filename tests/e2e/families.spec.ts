@@ -57,7 +57,7 @@ test('a parent joins with the new code, not the old one, and sees only their own
   await page.goto('/login')
   await page.getByRole('link', { name: /family code/ }).click()
   await fillJoin(page, oldCode)
-  await expect(page.getByRole('alert')).toContainText('do not match')
+  await expect(page.getByRole('alert').filter({ hasText: 'do not match' })).toBeVisible()
   await fillJoin(page, code)
   await page.waitForURL('**/parent')
   await expect(page.getByText('Mrs. Nadia Qureshi')).toBeVisible()
