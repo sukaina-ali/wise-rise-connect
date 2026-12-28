@@ -79,13 +79,23 @@ export async function editCall(admin: Person, id: string, script: string): Promi
   return save(admin, { call: id, guardian: call.guardian_id, student: call.student_id, reason: call.reason, script, parts: null, ...result })
 }
 
+async function rulesFor(guardian: string, optedOut: boolean, now: Date) {
+  const { data: rang, error } = await serviceClient().from('calls').select('ringing_at').eq('guardian_id', guardian).eq('kind', 'ai').not('ringing_at', 'is', null)
+    .gte('ringing_at', new Date(now.getTime() - 8 * 86_400_000).toISOString())
+  if (error) throw new Error(`Could not read earlier calls: ${error.message}`)
+  return callingRules({ now, optedOut, rangAt: rang.map((c) => c.ringing_at), hoursOverride: hoursOverride() })
+}
+
+/** The calling rules that would stop a call about this student at this moment. Changes nothing. */
+export async function callBlocks(school: string, studentId: string, now: Date) {
+  const { guardian } = await findStudent(school, studentId)
+  return rulesFor(guardian.id, guardian.opted_out, now)
+}
+
 /** Records the approval, unless a calling rule stops this call. Returns the rules that stopped it. */
 export async function approveCall(admin: Person, id: string, script: string): Promise<{ blocked: string[] }> {
   const db = serviceClient(), call = await findCall(admin.school_id, id)
-  const { data: rang, error } = await db.from('calls').select('ringing_at').eq('guardian_id', call.guardian_id).eq('kind', 'ai').not('ringing_at', 'is', null)
-    .gte('ringing_at', new Date(Date.now() - 8 * 86_400_000).toISOString())
-  if (error) throw new Error(`Could not read earlier calls: ${error.message}`)
-  const blocked = callingRules({ now: new Date(), optedOut: call.guardians.opted_out, rangAt: rang.map((c) => c.ringing_at), hoursOverride: hoursOverride() })
+  const blocked = await rulesFor(call.guardian_id, call.guardians.opted_out, new Date())
   const { error: failed } = blocked.length
     ? await db.rpc('block_call', { p_school: admin.school_id, p_actor: admin.id, p_call: id, p_reasons: blocked })
     : await db.rpc('approve_call', { p_school: admin.school_id, p_actor: admin.id, p_call: id, p_script: script })
