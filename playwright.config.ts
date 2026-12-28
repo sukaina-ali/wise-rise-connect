@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     { name: 'fresh-data', testMatch: /fresh-data\.setup/, teardown: 'tidy-up' },
     { name: 'tidy-up', testMatch: /fresh-data\.setup/ },
-    { name: 'ring', testMatch: /ring\.spec/, dependencies: ['login'] },
+    { name: 'ringing', testMatch: /ringing\.spec/, dependencies: ['login'] },
     { name: 'login', testMatch: /login\.spec/, dependencies: ['fresh-data'] },
     { name: 'finance', testMatch: /finance\.spec/, dependencies: ['login'] },
     { name: 'calls', testMatch: /calls\.spec/, dependencies: ['login'] },

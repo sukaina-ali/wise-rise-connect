@@ -2,9 +2,14 @@
 
 ## Now
 
-Part B, phase 3 is built and passes on the laptop. Next: check it on the live site, then plan phase 4 (voice, in-app
-calls, live dashboard). Live site: https://wise-rise-connect.vercel.app.
+Part B, phase 4 (voice, in-app calls, live dashboard). Live site: https://wise-rise-connect.vercel.app.
+Plan: migration 0008 (private `call-audio` bucket; start, answer, decline, press, end and fail as database functions;
+private Realtime channels `guardian:<id>` and `school:<id>`); `src/lib/calls/{audio,status,provider}.ts`; approving
+starts the voice and the ring in the background; `src/app/parent/call-center.tsx` in the parent layout so a call can
+ring on any tab; Home and Calls tabs; live refresh for the office; Call results and callback list on the dashboard.
+The /ring-test pages and their tests are replaced by the real thing and removed.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e`.
+Next: failing tests, then code.
 
 ## Phases
 
@@ -27,11 +32,13 @@ browser tests pass; the browser tests also pass on the live site. Screens compar
 Phase 2, finance, approvals, audit log, parent fee card: done. 75 unit tests, 21 database tests and 16 browser tests
 pass; the browser tests also pass on the live site (commit 23d4026). Screens compared with the design at 1440 and 380 px
 
-Phase 3, AI call scripts, checks, approval: built. 102 unit tests, 30 database tests and 22 browser tests pass on the
-laptop, with the real Gemini. 12 of 12 scripts (six reasons, two languages) passed both checks, and the tone check
+Phase 3, AI call scripts, checks, approval: done. 102 unit tests, 30 database tests and 22 browser tests pass with the
+real Gemini; the browser tests also pass on the live site (commit 4609b09). 12 of 12 scripts (six reasons, two languages) passed both checks, and the tone check
 judged 5 of 5 trial scripts correctly. The page compared with design 05 at 1440 and 380 px
 
-Phases 4 to 7, 7B, and 8 to 11: not started
+Phase 4: started
+
+Phases 5 to 7, 7B, and 8 to 11: not started
 
 ## Decisions
 
@@ -89,8 +96,10 @@ Phases 4 to 7, 7B, and 8 to 11: not started
   sample for the owner to judge before phase 3. Fallback to look at: the Live API, which lists Urdu.
 - Vercel's free plan deploys a private repo only if the commit author is the Vercel account's owner. The
   Git email on this laptop matches the verified email on GitHub, so this should work. Confirm at first deploy.
-- Google's voice language list has no Urdu. In the test, a transcription matched the script except for the school
-  name in "Wise and Rise", heard as "Vision Rise". Try other spellings of the name in phase 4.
+- Settled: the school's name in the Urdu voice. Four spellings were each recorded and transcribed twice, and the name
+  was heard correctly all eight times. The script's own spelling stays.
+- The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test
+  calls directly in the database, so approving and ringing on the live site must be checked during the day.
 
 ## For me to check
 
