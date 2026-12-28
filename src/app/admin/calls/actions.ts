@@ -1,8 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { GeminiError } from '@/lib/ai/gemini'
 import { requireRole } from '@/lib/auth'
+import { InAppProvider } from '@/lib/calls/provider'
 import { REASONS, type Reason } from '@/lib/calls/script'
 import { approveCall, CallError, editCall, generateCall, type CallDraft } from '@/lib/calls/service'
 
@@ -43,6 +45,8 @@ export async function approve(callId: string, script: string): Promise<{ blocked
   const admin = await requireRole('admin')
   try {
     const result = await approveCall(admin, callId, script)
+    // Recording takes a few seconds. It carries on even if the admin closes this page.
+    if (!result.blocked.length) after(() => InAppProvider.startCall({ callId }))
     revalidatePath('/admin', 'layout')
     return result
   } catch (error) {

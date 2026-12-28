@@ -2,14 +2,9 @@
 
 ## Now
 
-Part B, phase 4 (voice, in-app calls, live dashboard). Live site: https://wise-rise-connect.vercel.app.
-Plan: migration 0008 (private `call-audio` bucket; start, answer, decline, press, end and fail as database functions;
-private Realtime channels `guardian:<id>` and `school:<id>`); `src/lib/calls/{audio,status,provider}.ts`; approving
-starts the voice and the ring in the background; `src/app/parent/call-center.tsx` in the parent layout so a call can
-ring on any tab; Home and Calls tabs; live refresh for the office; Call results and callback list on the dashboard.
-The /ring-test pages and their tests are replaced by the real thing and removed.
-To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e`.
-Next: failing tests, then code.
+Part B, phase 4 is built and passes on the laptop. Next: check it on the live site, then plan phase 5 (school assistant,
+documents, escalated questions). Live site: https://wise-rise-connect.vercel.app.
+To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 2 minutes).
 
 ## Phases
 
@@ -23,8 +18,7 @@ Part A
 - Step 6, whole path: done. Migration 0002 and commit 4d3bf06 were live 25 seconds after the push
 - Steps 7 and 8: done. The owner has left and Part B has started
 
-Phase 0, ring test: done. 7 unit tests and 3 two-window browser tests pass on the laptop and on the live site.
-The office page is /ring-test and the phone page is /ring-test/phone
+Phase 0, ring test: done. The /ring-test pages were replaced by the real calls in phase 4 and removed
 
 Phase 1, database, security, logins, layouts: done. 29 unit tests, 10 security tests against the real database, and 8
 browser tests pass; the browser tests also pass on the live site. Screens compared with the design at 1440 and 380 px
@@ -36,7 +30,9 @@ Phase 3, AI call scripts, checks, approval: done. 102 unit tests, 30 database te
 real Gemini; the browser tests also pass on the live site (commit 4609b09). 12 of 12 scripts (six reasons, two languages) passed both checks, and the tone check
 judged 5 of 5 trial scripts correctly. The page compared with design 05 at 1440 and 380 px
 
-Phase 4: started
+Phase 4, voice, in-app calls, live dashboard: built. 107 unit tests, 42 database tests and 27 browser tests pass on the
+laptop. The whole story runs in two windows with the real Gemini script and voice: approve, ring, accept, press 1, and
+the dashboard changes by itself. Screens compared with designs 02, 06, 07, 08, 09 and 13
 
 Phases 5 to 7, 7B, and 8 to 11: not started
 
@@ -86,6 +82,12 @@ Phases 5 to 7, 7B, and 8 to 11: not started
 - One phase 3 browser test was corrected, not loosened: it looked for the label "Section", which also matches
   "Search this section", so no page could pass it. It now asks for the exact label.
 - `scripts/serve.sh` lifts the 9 am to 9 pm rule for local browser tests. The rule has its own tests with a fake clock.
+- The parent's keypad shows the parent's words ("Call me back"); the office sees the same key as "Wants a callback".
+- Only the first key counts in a call. If a parent presses 1 and then wants to opt out, they press 9 on the next call.
+- An answered call whose page was simply closed shows as Completed after 10 minutes.
+- The live connection carries only a call's id and status. Names, words and recordings are always read from the server.
+- One security test now picks its audit row from the demo school, because another test's school could vanish under it.
+- Suggestion, not built: a "Done" button on the callback list. SPEC.md asks only for the list.
 
 ## Problems
 
@@ -103,5 +105,7 @@ Phases 5 to 7, 7B, and 8 to 11: not started
 
 ## For me to check
 
-- Ring your real phone: open /ring-test on the laptop and /ring-test/phone on the phone, tap "Turn on calls", then
-  "Ring the phone". Check that you hear the ringtone.
+- Ring your real phone, between 9 am and 9 pm. On the phone, open the live site, sign in as the parent and tap "Turn on
+  calls". On the laptop, sign in as the admin, open AI calls, choose Ali Raza (Class 5, Section B) and Fee reminder, tap
+  "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and
+  pressing 1 shows on the laptop's dashboard. A parent can get only 2 automated calls in 7 days.

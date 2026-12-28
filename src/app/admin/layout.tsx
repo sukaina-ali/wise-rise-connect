@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
+import { LiveOffice } from '@/components/live-office'
 import { StaffShell } from '@/components/staff-shell'
 import { requireRole } from '@/lib/auth'
 import { dayInKarachi, formatDay } from '@/lib/dates'
 import { userClient } from '@/lib/supabase/server'
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requireRole('admin')
+  const admin = await requireRole('admin')
   const supabase = await userClient()
   const [{ count }, { count: waiting }] = await Promise.all([
     supabase.from('students').select('id', { count: 'exact', head: true }),
@@ -19,6 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <StaffShell app="Operations" groups={groups}
       foot={<>{count !== null && <div>{count.toLocaleString('en-US')} students · Classes 3–8</div>}<div>{formatDay(dayInKarachi(new Date()))}</div></>}>
+      <LiveOffice schoolId={admin.school_id} />
       {children}
     </StaffShell>
   )

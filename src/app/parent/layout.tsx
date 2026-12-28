@@ -1,9 +1,13 @@
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { SignOut } from '@/components/sign-out'
 import { requireRole } from '@/lib/auth'
+import { userClient } from '@/lib/supabase/server'
+import { CallCenter } from './call-center'
+import { ParentTabs } from './tabs'
 
 export default async function ParentLayout({ children }: { children: ReactNode }) {
   const profile = await requireRole('parent')
+  const { data: guardian } = await (await userClient()).from('guardians').select('id').eq('profile_id', profile.id).maybeSingle()
   return (
     <div className="parent-page">
       <div className="parent-app">
@@ -13,6 +17,10 @@ export default async function ParentLayout({ children }: { children: ReactNode }
           <SignOut />
         </header>
         {children}
+        <footer className="parent-foot">
+          {guardian && <CallCenter guardianId={guardian.id} />}
+          <Suspense><ParentTabs /></Suspense>
+        </footer>
       </div>
     </div>
   )

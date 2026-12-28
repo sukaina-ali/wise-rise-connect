@@ -1,13 +1,30 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { REASONS, type Reason } from '@/lib/calls/script'
 import type { CallDraft } from '@/lib/calls/service'
+import { STATUS_LABEL, type CallStatus } from '@/lib/calls/status'
+import { browserClient } from '@/lib/supabase/browser'
 import { approve, checkEdit, generate, type DraftResult } from './actions'
 
-export type CallStudent = { id: string; name: string; class: string; section: string; guardian: string; optedOut: boolean; overdue: boolean }
+export type CallStudent = { id: string; name: string; class: string; section: string; guardian: string; guardianId: string; hasLogin: boolean; optedOut: boolean; overdue: boolean }
 
-export function CallDesk({ students, startStudent, startReason }: { students: CallStudent[]; startStudent?: string; startReason?: Reason }) {
+type LiveCall = { id: string; status: CallStatus; note: string }
+
+/** Whether this parent has the app open with calls turned on. */
+function useOnline(guardianId: string | undefined) {
+  const [state, setState] = useState<{ id: string; online: boolean } | null>(null)
+  useEffect(() => {
+    if (!guardianId) return
+    const supabase = browserClient(), channel = supabase.channel(`guardian:${guardianId}`, { config: { private: true } })
+    channel.on('presence', { event: 'sync' }, () => setState({ id: guardianId, online: Object.keys(channel.presenceState()).length > 0 }))
+    void supabase.realtime.setAuth().then(() => channel.subscribe())
+    return () => void supabase.removeChannel(channel)
+  }, [guardianId])
+  return state?.id === guardianId ? state?.online : undefined
+}
+
+export function CallDesk({ students, live, startStudent, startReason }: { students: CallStudent[]; live: LiveCall[]; startStudent?: string; startReason?: Reason }) {
   const start = students.find((s) => s.id === startStudent)
   const [cls, setCls] = useState(start?.class ?? '5')
   const [section, setSection] = useState(start?.section ?? 'B')
@@ -25,6 +42,8 @@ export function CallDesk({ students, startStudent, startReason }: { students: Ca
 
   const student = students.find((s) => s.id === studentId)
   const shown = students.filter((s) => s.class === cls && s.section === section && s.name.toLowerCase().includes(search.trim().toLowerCase()))
+  const online = useOnline(student?.hasLogin ? student.guardianId : undefined)
+  const call = approved ? live.find((c) => c.id === draft?.id) : undefined
   const edited = !!draft && text.trim() !== draft.script
   const stopped = student?.optedOut ? `${student.guardian} opted out of automated calls, so the school can’t call them this way.`
     : reason === 'fee' && student && !student.overdue ? `${student.name} has no overdue fees, so there is nothing to remind the parent about.` : ''
@@ -58,7 +77,9 @@ export function CallDesk({ students, startStudent, startReason }: { students: Ca
   const status = !student ? 'Pick a student first' : !reason ? 'Choose a reason first' : stopped ? 'This call can’t be made'
     : work === 'writing' ? 'Gemini is writing and checking the script…' : work === 'checking' ? 'Checking your edit…' : work === 'approving' ? 'Approving…'
     : !draft ? 'Generate the script first' : edited ? 'You changed the words. Check them again before approving.' : !draft.ok ? 'Change the words or regenerate the script'
-    : approved ? `Approved for ${student.guardian}` : `Ready to call ${student.guardian}`
+    : approved ? (!call || call.status === 'approved' ? 'Approved. Recording the voice, then the call rings…' : call.status === 'ringing' ? `Ringing ${student.guardian}…`
+      : call.status === 'answered' ? 'Answered · message playing' : `${STATUS_LABEL[call.status][1]}${call.note ? ` · ${call.note}` : ''}`)
+    : `Ready to call ${student.guardian}`
 
   return (
     <div className="call-desk">
@@ -97,13 +118,13 @@ export function CallDesk({ students, startStudent, startReason }: { students: Ca
         <section className="card stack-12" aria-busy={!!work}>
           <div className="card-head">
             <h2 className="label">3. Script, written by Gemini in real time</h2>
-            <button type="button" className="btn btn-secondary btn-row" disabled={!student || !reason || !!stopped || !!work} onClick={() => run('writing', () => generate(student!.id, reason!, draft?.id ?? null))}>
+            <button type="button" className="btn btn-secondary btn-row" disabled={!student || !reason || !!stopped || !!work} onClick={() => run('writing', () => generate(student!.id, reason!, approved ? null : draft?.id ?? null))}>
               {work === 'writing' ? 'Writing…' : draft ? 'Regenerate' : 'Generate script'}
             </button>
           </div>
           {draft ? (
             <>
-              <textarea className="script-box" aria-label="Call script" dir="auto" value={text} readOnly={!!work} onChange={(e) => { setText(e.target.value); setApproved(false) }} />
+              <textarea className="script-box" aria-label="Call script" dir="auto" value={text} readOnly={!!work || approved} onChange={(e) => setText(e.target.value)} />
               <p className="hint">You can edit the script. The Gemini voice reads exactly this text, and the call opens by saying it is automated.</p>
             </>
           ) : work === 'writing' ? <div className="skeleton script-wait" /> : <p className="body-text muted">Pick a student and a reason, then generate the script.</p>}
@@ -111,20 +132,32 @@ export function CallDesk({ students, startStudent, startReason }: { students: Ca
           {draft && !edited && !work && !draft.ok && <div className="notice notice-red" role="alert"><b>This script is blocked.</b><ul>{draft.reasons.map((r) => <li key={r}>{r}</li>)}</ul></div>}
           {error && <p className="notice notice-red" role="alert">{error}</p>}
           <div className="button-row">
-            <button type="button" className="btn btn-call" disabled={!draft?.ok || edited || approved || !!work || !!stopped} onClick={onApprove}>{work === 'approving' ? 'Approving…' : 'Approve call'}</button>
+            <button type="button" className="btn btn-call" disabled={!draft?.ok || edited || approved || !!work || !!stopped} onClick={onApprove}>{work === 'approving' ? 'Approving…' : 'Approve and call parent'}</button>
             {edited && <button type="button" className="btn btn-secondary" disabled={!!work || !text.trim()} onClick={() => run('checking', () => checkEdit(draft!.id, text))}>Check this edit</button>}
             <span className="small" role="status">{status}</span>
           </div>
+          {draft?.ok && !approved && student && online !== true && <p className="small">{student.hasLogin ? `${student.guardian} is not online, so the call will ring but nobody will hear it.` : `${student.guardian} has not joined the app yet, so nobody will hear this call.`}</p>}
         </section>
       </div>
 
       <aside className="call-preview" aria-label="Parent’s phone, preview">
         <div className="phone-frame">
-          <div className="phone-screen">
-            <strong>{student?.guardian ?? 'No parent chosen'}</strong>
-            <span>In-app call</span>
-            <p>{student ? 'The call opens in this parent’s Wise and Rise page, not on their telephone line.' : 'Pick a student to see who the school will call.'}</p>
-          </div>
+          {call?.status === 'ringing' ? (
+            <div className="phone-screen phone-call">
+              <span>Incoming call</span><div className="call-logo" aria-hidden="true">WR</div><strong>Wise and Rise School</strong><span>In-app call</span>
+              <div className="phone-rings">Ringing on the parent’s phone</div>
+            </div>
+          ) : call?.status === 'answered' ? (
+            <div className="phone-screen phone-call">
+              <strong>Wise and Rise School</strong><span>AI voice message playing</span><p className="call-words" dir="auto">{draft!.script}</p>
+            </div>
+          ) : (
+            <div className="phone-screen">
+              <strong>{student?.guardian ?? 'No parent chosen'}</strong>
+              {student && <span className={online ? 'is-online' : undefined}>{!student.hasLogin ? 'Not in the app yet' : online === undefined ? 'Checking…' : online ? 'Online now' : 'Not online'}</span>}
+              <p>{!student ? 'Pick a student to see who the school will call.' : call ? `Last call: ${STATUS_LABEL[call.status][1]}` : 'The call rings in this parent’s Wise and Rise page. It is not a telephone call.'}</p>
+            </div>
+          )}
         </div>
         <span className="small">Parent’s phone · preview</span>
       </aside>

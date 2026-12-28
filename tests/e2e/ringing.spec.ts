@@ -89,6 +89,19 @@ test('declining shows in the office', async () => {
   await expect(log()).toContainText('Declined')
 })
 
+test('on a laptop the call fills the phone frame, and can be ended', async () => {
+  await phone.setViewportSize(LAPTOP)
+  await ring()
+  const frame = (await phone.locator('.parent-app').boundingBox())!
+  await expect(phone.getByText('Incoming call')).toBeVisible()
+  expect((await phone.getByRole('dialog').boundingBox())!.height).toBeGreaterThan(frame.height - 5)
+  await phone.getByRole('button', { name: 'Accept' }).click()
+  await expect(phone.getByText(WORDS)).toBeInViewport()
+  await phone.getByRole('button', { name: 'End call' }).click({ timeout: 5_000 })
+  await expect(log()).toContainText('Completed')
+  await phone.setViewportSize(PHONE)
+})
+
 test('a call nobody answers stops by itself after 30 seconds', async () => {
   await ring()
   await expect(phone.getByText('Incoming call')).toBeVisible()

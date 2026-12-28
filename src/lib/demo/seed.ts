@@ -111,6 +111,21 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
       return { id: demoId('message', name, i), guardian_id: guardian.id, student_id: student.id, kind: 'fee_reminder', body, opened_at: at, created_at: at }
     })
   })
+  // Earlier calls, so the call log, the dashboard and the parent's Calls tab have something to show. None of them has a recording.
+  const calls = ([
+    ['Ali Raza', 'ptm', 18, 'completed', '1', 'السلام علیکم محترم عمران رضا صاحب۔ یہ وائز اینڈ رائز اسکول کا خودکار پیغام ہے۔ علی کی والدین اور اساتذہ کی میٹنگ میں آپ مدعو ہیں۔ شرکت کے لیے 1، کال بیک کے لیے 2، اور خودکار کالز بند کرنے کے لیے 9 دبائیے۔'],
+    ['Ayesha Malik', 'ptm', 18, 'completed', '9', ''], ['Daniyal Butt', 'ptm', 17, 'no_answer', null, ''], ['Areeba Khan', 'ptm', 17, 'completed', '1', ''],
+    ['Saad Qureshi', 'meet', 3, 'completed', '2', ''], ['Hassan Ali', 'sports', 2, 'declined', null, ''], ['Daniyal Butt', 'sports', 2, 'blocked', null, ''],
+  ] as const).map(([name, reason, ago, status, keypress, words], i) => {
+    const { student, guardian } = child(name), at = (seconds: number) => new Date(Date.parse(`${addDays(today, -ago)}T${status === 'blocked' ? 21 : 11}:${10 + i * 3}:00+05:00`) + seconds * 1000).toISOString()
+    const rang = status !== 'blocked', first = name.split(' ')[0], purpose = { ptm: `You are invited to ${first}’s parent-teacher meeting.`, meet: `${first}’s class teacher would like to meet you.`, sports: `You are invited to Sports Day, where ${first} will take part.` }[reason]
+    return {
+      id: demoId('call', name, reason), school_id: DEMO_SCHOOL_ID, kind: 'ai', guardian_id: guardian.id, student_id: student.id, reason, status, keypress,
+      script: words || `Assalam-o-alaikum ${guardian.name}. This is an automated message from Wise and Rise School. ${purpose} Press 1 if you will come, press 2 for a call back, or press 9 to stop automated calls.`,
+      block_reasons: rang ? [] : ['Calls are allowed only from 9 am to 9 pm in Karachi.'], approved_at: rang ? at(0) : null, approved_by: rang ? ids.admin : null, checked_at: at(0),
+      ringing_at: rang ? at(12) : null, answered_at: status === 'completed' ? at(20) : null, created_at: at(0),
+    }
+  })
   const claimed = child(SAYS_PAID)
   const payment_claims = [{
     id: demoId('claim', SAYS_PAID), fee_id: fees.findLast((f) => f.student_id === claimed.student.id)!.id, guardian_id: claimed.guardian.id,
@@ -124,5 +139,5 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
     audit('fees', 'Finance', `Fee records checked for ${students.length} students`, `${addDays(today, -2)}T09:30:00+05:00`),
     audit('codes', 'Records', `Family codes issued to ${families.length} families`, `${addDays(today, -3)}T15:05:00+05:00`),
   ]
-  return { families, guardians, students, fees, payments, payment_claims, messages, audit_log }
+  return { families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
 }

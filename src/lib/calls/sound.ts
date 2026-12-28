@@ -32,3 +32,17 @@ export function startRingtone() {
     gain.disconnect()
   }
 }
+
+/** Downloads and plays a recording. Throws if it can't. Returns a function that stops it. */
+export async function playMessage(url: string, onEnd: () => void) {
+  await unlockSound()
+  const audio = context!, response = await fetch(url, { signal: AbortSignal.timeout(20_000) })
+  if (!response.ok) throw new Error('The recording could not be downloaded')
+  const source = audio.createBufferSource()
+  source.buffer = await audio.decodeAudioData(await response.arrayBuffer())
+  if (audio.state !== 'running') throw new Error('Sound is blocked')
+  source.connect(audio.destination)
+  source.onended = onEnd
+  source.start()
+  return () => { source.onended = null; source.stop() }
+}
