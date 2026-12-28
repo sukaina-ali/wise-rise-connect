@@ -27,5 +27,8 @@ supabase/.temp/
 .DS_Store
 Thumbs.db
 
+# the owner's own notes for the video and the viva
+for-me/
+
 # local listening tests
 voice-samples/
