@@ -6,20 +6,18 @@ import { decide, markOpened } from './actions'
 
 export type ApprovalItem = {
   id: string; department: string; action: string; record: string; draft: string; reason: string; when: string
-  status: 'pending' | 'approved' | 'rejected'; whatsapp: { link: string; openedAt: string | null } | null
+  status: 'pending' | 'approved' | 'rejected'; tone: 'amber' | 'green' | 'red'; label: string; whatsapp: { link: string; openedAt: string | null } | null
 }
-const STATUS = { pending: ['amber', 'Pending'], approved: ['green', 'Approved'], rejected: ['red', 'Rejected'] } as const
 
 export function ApprovalCard({ item }: { item: ApprovalItem }) {
   const [pending, start] = useTransition()
   const [error, setError] = useState('')
   const choose = (decision: 'approved' | 'rejected') => start(async () => setError((await decide(item.id, decision)).error ?? ''))
-  const [tone, status] = STATUS[item.status]
   return (
     <article className="card stack-10">
       <div className="card-head">
         <div className="approval-title"><Chip tone="teal">{item.department}</Chip><b>{item.action}</b><span>· {item.record}</span></div>
-        <div className="approval-side"><time>{item.when}</time><Chip tone={tone}>{status}</Chip></div>
+        <div className="approval-side"><time>{item.when}</time><Chip tone={item.tone}>{item.label}</Chip></div>
       </div>
       <p className="draft" dir="auto">{item.draft}</p>
       <p className="small"><b>Reason:</b> {item.reason}</p>

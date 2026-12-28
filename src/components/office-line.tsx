@@ -4,14 +4,29 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { callAtTheOffice, liveStep } from '@/lib/calls/live-actions'
 import { startRingtone } from '@/lib/calls/sound'
-import { browserClient } from '@/lib/supabase/browser'
 import { IncomingCall } from './incoming-call'
 import { LIVE_START, OFFICE_CALL, useLiveCall } from './live-call'
 
 type Incoming = { id: string; name: string; ringsFor: number }
 
-/** The office end of live calls. It is on every admin page, and shows parents that somebody is here. */
-export function OfficeLine({ schoolId }: { schoolId: string }) {
+/** Tells the school's records that this office window is open, so parents know somebody is there. */
+function useDesk() {
+  useEffect(() => {
+    let id = crypto.randomUUID()
+    const here = () => void fetch('/api/desk', { method: 'POST', body: `here:${id}` }).catch(() => {})
+    const left = () => { navigator.sendBeacon('/api/desk', `left:${id}`) }
+    // The browser can bring back a page it had put away. It then counts as a new window.
+    const back = (event: PageTransitionEvent) => { if (event.persisted) { id = crypto.randomUUID(); here() } }
+    here()
+    const timer = setInterval(here, 25_000)
+    window.addEventListener('pagehide', left); window.addEventListener('pageshow', back)
+    return () => { clearInterval(timer); left(); window.removeEventListener('pagehide', left); window.removeEventListener('pageshow', back) }
+  }, [])
+}
+
+/** The office end of live calls. It is on every admin page. */
+export function OfficeLine() {
+  useDesk()
   const router = useRouter()
   const [incoming, setIncoming] = useState<Incoming | null>(null)
   const [note, setNote] = useState('')
@@ -20,8 +35,6 @@ export function OfficeLine({ schoolId }: { schoolId: string }) {
 
   const look = useCallback(() => void callAtTheOffice().then((found) => { setNote(''); setIncoming((now) => (now && found?.id === now.id ? now : found)) }, () => {}), [])
   useEffect(() => {
-    const supabase = browserClient(), desk = supabase.channel(`desk:${schoolId}`, { config: { private: true } })
-    void supabase.realtime.setAuth().then(() => desk.subscribe((status) => { if (status === 'SUBSCRIBED') void desk.track({ on: true }) }))
     const start = (event: Event) => { const { name, guardian } = (event as CustomEvent).detail; setNote(''); void begin(name, guardian) }
     const changed = (event: Event) => {
       const { id, status, by } = (event as CustomEvent).detail
@@ -29,8 +42,8 @@ export function OfficeLine({ schoolId }: { schoolId: string }) {
       else setIncoming((now) => (now?.id === id ? null : now))
     }
     window.addEventListener(LIVE_START, start); window.addEventListener(OFFICE_CALL, changed)
-    return () => { window.removeEventListener(LIVE_START, start); window.removeEventListener(OFFICE_CALL, changed); void supabase.removeChannel(desk) }
-  }, [schoolId, begin, look])
+    return () => { window.removeEventListener(LIVE_START, start); window.removeEventListener(OFFICE_CALL, changed) }
+  }, [begin, look])
 
   const ringId = incoming?.id
   useEffect(() => {

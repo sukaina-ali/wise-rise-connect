@@ -23,6 +23,12 @@ export function formatDay(day: string) {
   return dayText.format(new Date(`${day}T00:00:00Z`)).replace(',', '')
 }
 
+/** Thursday 17 December */
+export const longDay = (day: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${day}T00:00:00Z`)).replace(',', '')
+
+/** 8:40 am */
+export const formatTime = (moment: string) => whenTime.format(new Date(moment)).replace(/\s/, ' ').toLowerCase()
+
 /** 17 Dec, 8:40 am */
 export function formatWhen(moment: string) {
   const date = new Date(moment)

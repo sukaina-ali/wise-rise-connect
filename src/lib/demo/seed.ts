@@ -46,13 +46,21 @@ const REMINDERS: Record<string, number> = { 'Maryam Iqbal': 3, 'Hamza Siddiqui':
 const SAYS_PAID = 'Zainab Shah'
 const OPTED_OUT = 'Mr. Tahir Malik'
 
+// Who teaches which class in periods 1 to 6, as in the design. A dash is a recorded free period. Mr. Usman Shah has no record.
+// Every day of the week is filled, so the demo also works at a weekend.
+const TEACHERS: [name: string, subject: string, looksAfter: string, day: string][] = [
+  ['Mrs. Hina Aslam', 'English', '5B', '5B 5A 5B - 6A -'], ['Mr. Kamran Ali', 'Maths', '6B', '6B 7A - 5B - 8A'],
+  ['Mr. Faraz Ahmed', 'English', '7B', '6A - - 7B 8B -'], ['Ms. Nida Pervez', 'Maths', '4A', '- - 4A - 3A -'],
+  ['Ms. Sadia Noor', 'Urdu', '5A', '- 5B 5A - - 5B'], ['Ms. Amna Javed', 'English', '3B', '- - - - - -'], ['Mr. Usman Shah', 'Science', '', ''],
+]
+
 /** The same name always gives the same id, so links keep working after a reset. */
 export function demoId(...parts: (string | number)[]) {
   const h = createHash('sha256').update(`wise-and-rise:${parts.join(':')}`).digest('hex')
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`
 }
 
-export function buildDemoData({ today, ids }: { today: string; ids: { admin: string; parent: string } }) {
+export function buildDemoData({ today, ids }: { today: string; ids: { admin: string; parent: string; teacher?: string } }) {
   const families: { id: string; school_id: string; name: string; family_code: string }[] = []
   const guardians: { id: string; family_id: string; name: string; phone_e164: string; language: 'ur' | 'en'; opted_out: boolean; profile_id: string | null }[] = []
   const students: { id: string; school_id: string; family_id: string; name: string; roll_no: string; class: string; section: string }[] = []
@@ -139,5 +147,13 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
     audit('fees', 'Finance', `Fee records checked for ${students.length} students`, `${addDays(today, -2)}T09:30:00+05:00`),
     audit('codes', 'Records', `Family codes issued to ${families.length} families`, `${addDays(today, -3)}T15:05:00+05:00`),
   ]
-  return { families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
+  const teachers = TEACHERS.map(([name, subject, own]) => ({
+    id: demoId('teacher', name), school_id: DEMO_SCHOOL_ID, name, subject, class: own[0] ?? null, section: own[1] ?? null, profile_id: name === 'Mrs. Hina Aslam' ? ids.teacher || null : null,
+  }))
+  const timetable_slots = TEACHERS.flatMap(([name, subject, , day]) => (day ? day.split(' ') : []).flatMap((where, i) => [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+    id: demoId('slot', name, weekday, i + 1), school_id: DEMO_SCHOOL_ID, teacher_id: demoId('teacher', name), weekday, period: i + 1,
+    class: where === '-' ? null : where[0], section: where === '-' ? null : where[1], subject: where === '-' ? null : subject,
+  }))))
+  const teacher_absences = [{ id: demoId('absence', 'amna'), school_id: DEMO_SCHOOL_ID, teacher_id: demoId('teacher', 'Ms. Amna Javed'), day: today, period: null as number | null }]
+  return { teachers, timetable_slots, teacher_absences, families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
 }

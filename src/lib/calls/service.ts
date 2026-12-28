@@ -100,7 +100,9 @@ export async function approveCall(admin: Person, id: string, script: string): Pr
     ? await db.rpc('block_call', { p_school: admin.school_id, p_actor: admin.id, p_call: id, p_reasons: blocked })
     : await db.rpc('approve_call', { p_school: admin.school_id, p_actor: admin.id, p_call: id, p_script: script })
   if (failed) {
-    if (/changed|not passed/.test(failed.message)) throw new CallError('The words changed since they were checked. Please check them again.')
+    if (/script changed|not passed/.test(failed.message)) throw new CallError('The words changed since they were checked. Please check them again.')
+    if (failed.message.includes('absence changed')) throw new CallError('This absence was corrected or reopened, or it is not from today, so the call was not made.')
+    if (failed.message.includes('was rejected')) throw new CallError('This call was already rejected. Nothing was sent.')
     if (failed.message.includes('already started')) throw new CallError('This call has already started.')
     throw new Error(`Could not approve the call: ${failed.message}`)
   }

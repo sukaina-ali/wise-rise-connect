@@ -3,10 +3,11 @@
 import { useState, useTransition } from 'react'
 import { CallButton } from '@/components/call-button'
 import { newCode } from './actions'
+import { AttendanceBar, type ClassDay } from './attendance-bar'
 
 export type RosterRow = { id: string; name: string; roll: string; class: string; section: string; familyId: string; family: string; children: number; code: string; guardians: { id: string; name: string; phone: string; joined: boolean }[] }
 
-export function Roster({ rows }: { rows: RosterRow[] }) {
+export function Roster({ rows, days }: { rows: RosterRow[]; days: ClassDay[] }) {
   const [cls, setCls] = useState('5'), [section, setSection] = useState('B')
   const [asking, setAsking] = useState(''), [error, setError] = useState('')
   const [pending, start] = useTransition()
@@ -26,6 +27,7 @@ export function Roster({ rows }: { rows: RosterRow[] }) {
         </label>
         <p className="filters-note">One family code links all siblings to a parent account. Up to 2 guardians per family. Regenerate a code if it leaks.</p>
       </div>
+      {shown.length > 0 && <AttendanceBar key={cls + section} cls={cls} section={section} day={days.find((d) => d.class === cls && d.section === section)} />}
       {error && <p className="notice notice-red" role="alert">{error}</p>}
       {shown.length === 0 ? <div className="card body-text muted">No students in Class {cls}-{section} yet. Upload a fee list on the Finance page to add them.</div> : (
         <div className="table-wrap">

@@ -21,14 +21,19 @@ export default defineConfig({
     { name: 'calls', testMatch: /calls\.spec/, dependencies: ['login'] },
     { name: 'assistant', testMatch: /assistant\.spec/, dependencies: ['login'] },
     { name: 'joining', testMatch: /joining\.spec/, dependencies: ['login'] },
+    { name: 'cover', testMatch: /cover\.spec/, dependencies: ['login'] },
+    { name: 'quiet-office', testMatch: /quiet-office\.setup/, dependencies: ['ringing', 'calls', 'finance', 'assistant', 'joining', 'attendance', 'cover'] },
     // Two windows with pretend microphones. The same parent is used by the call tests, so it waits for them.
-    { name: 'live', testMatch: /live\.spec/, dependencies: ['ringing', 'calls'], use: { launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
+    { name: 'live', testMatch: /live\.spec/, dependencies: ['quiet-office'], use: { launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
     { name: 'live-laptop', testMatch: /live-laptop\.spec/, dependencies: ['live'], use: { launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
+    { name: 'attendance', testMatch: /attendance\.spec/, dependencies: ['login'] },
+    // Opens and closes office windows, so no other office may be open. That is why it runs alone.
+    { name: 'online', testMatch: /online\.spec/, dependencies: ['evals'] },
     // Replaces every record, so it runs after the ones above.
-    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining', 'live-laptop'] },
+    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining', 'live-laptop', 'attendance'] },
     { name: 'evals', testMatch: /evals\.spec/, dependencies: ['reset'] },
     // One test here has a line that can't pass yet (see PROGRESS.md), so nothing waits for it.
-    { name: 'families', testMatch: /families\.spec/, dependencies: ['reset'] },
+    { name: 'families', testMatch: /families\.spec/, dependencies: ['online'] },
   ],
   webServer: process.env.BASE_URL
     ? undefined

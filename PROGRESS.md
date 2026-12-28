@@ -2,9 +2,9 @@
 
 ## Now
 
-Part B. Phases 7 (evaluations, README) and 7B (live voice call) are built. The full browser run on the laptop is waiting for
-midnight in Karachi, when the daily AI limit resets. Then: push, run `python evals/run_evals.py` on the live site, put the
-result in README.md, run every browser test on the live site, start phase 8.
+Part B. Phases 7B, 8 and 9 are built and pass on the laptop. Next: push, run `python evals/run_evals.py` on the live site, put
+the result in README.md, run every browser test on the live site, then finish phase 10 (its plan, tests and
+src/lib/admissions/follow-up.ts exist; the database part and the page do not).
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
 Each person may make 80 AI requests a day. One full browser run uses about 15 for the admin and 15 for the parent.
@@ -43,7 +43,15 @@ Phase 7, evaluations and README: built. 20 of 20 cases passed on the laptop. The
 Phase 7B, live voice call: built. 135 unit tests, 66 database tests, and 8 browser tests with two windows and pretend
 microphones pass on the laptop. Both sides really receive sound. Two real devices on two networks: not tested
 
-Phases 8 to 11: not started
+Phase 8, teacher login, attendance, absence calls: built. Screens compared with designs 14 and 15
+
+Phase 9, absence and substitutes: built. Screen compared with design 18
+
+After phases 8 and 9, on the laptop: 161 unit tests and 85 database tests pass. The browser tests were run in two parts, not in
+one go. 46 passed in the first; the rest passed in the second, except the one families test under Problems and the phone-size
+test after it, which is skipped because of it
+
+Phases 10 and 11: not finished
 
 Phase 5, school assistant, documents, escalated questions: built. 126 unit tests, 48 database tests and 34 browser tests pass
 on the laptop, using the real Gemini. Screens compared with designs 04 and 10
@@ -113,6 +121,29 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 5. A guardian who opted out gets no call. The office is told to contact them another way.
 6. Teacher screens: Today (design 14, only the attendance card for now) and Attendance (design 15). The office reopens a
    submitted class on Students and families.
+
+### Phase 9 plan: absence and substitutes
+
+1. Database: `teacher_absences` (a day, and one period or the whole day) and `cover_proposals`. One rule in the database says
+   why a teacher can't take a period: on leave, absent, teaching, already covering, or nothing recorded.
+2. The list of options is worked out in code from the timetable, never by the AI: Recommended, Possible, Excluded, each with
+   its reason (design 18).
+3. "Propose" puts one draft per lesson in Approvals. Approving checks the rule again with the teacher's row locked, so nobody
+   can be given two classes at once. If they are no longer free, nothing is approved and the reason is shown.
+4. The dashboard card counts today's lessons that still need cover. The substitute sees the approved cover on their Today page.
+5. Demo: Ms. Amna Javed is on leave today, and Mr. Usman Shah has no record.
+
+### Phase 10 plan: admissions
+
+1. Database: `enquiries` (New, Contacted, Visit scheduled, Follow-up due, Closed) and `tasks`. Only admins can read them.
+2. Gemini writes only the middle of a follow-up, from the approved admissions document. Code adds the greeting, the sentence
+   that no place is promised, and the signature. Code refuses words that promise a place, and any number that isn't in the
+   document. The note about a family is information, never an instruction.
+3. The checked words are kept on the server. "Send to approval queue" sends those, not what the browser holds. Approving
+   changes the status to Contacted and gives a WhatsApp link, as for fee messages.
+4. A follow-up task is due in 2 days. When it is due, the enquiry shows "Follow-up due" until the office changes the status.
+5. Design 19, plus a small status choice in the open enquiry, because the design has no way to change a status.
+6. Dashboard card "New enquiries".
 
 ## Decisions
 
@@ -187,6 +218,16 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - "Ask for a callback" adds the parent to the callback list, once an hour at most.
 - The "Call results" numbers on the dashboard count automated calls only. Live calls are in the call log.
 - Live calls use Google's free address-finding (STUN) server. It sees internet addresses, never sound or names.
+- The demo timetable has lessons on all seven days, so the demo also works at a weekend.
+- The teacher's day shows the sixth period too, because the records have it.
+- An absence makes one call draft for each child. Reopening the class and correcting the mistake withdraws a wrong one.
+- "Someone is in the office now" uses our own list of open office windows. Supabase's list was sometimes late or lost. If an
+  office laptop loses power, the sign can stay for up to 90 seconds.
+- The browser tests clear that list before the live call tests, because the test before may stop its browser without closing
+  the page. Without this, "with no admin online" failed in one full run. The test itself was not changed.
+- Absence and substitutes also has a short "Away today" list, so the dashboard card leads to the lesson that needs cover.
+- Phase 9's tests were written before its code but were not committed separately while failing.
+- Suggestion, not built: a way to remove a teacher absence that was recorded by mistake.
 
 ## Problems
 

@@ -11,6 +11,8 @@ import { overdueAccounts } from '@/lib/finance/accounts'
 import { pkr } from '@/lib/finance/rules'
 import { fetchAll } from '@/lib/supabase/fetch-all'
 import { userClient } from '@/lib/supabase/server'
+import { lessonsNeedingCover } from '@/lib/teaching/cover'
+import { schoolDay } from '@/lib/teaching/school-day'
 import { ResetDemo } from './reset-demo'
 
 type Call = CallState & { id: string; kind: 'ai' | 'live'; reason: Reason; error: string | null; created_at: string; guardians: { id: string; name: string; profile_id: string | null }; students: { name: string; class: string; section: string } | null }
@@ -19,12 +21,13 @@ export default async function DashboardPage() {
   const admin = await requireRole('admin')
   const supabase = await userClient()
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString()
-  const [accounts, waiting, { data: activity, error }, everyCall] = await Promise.all([
+  const [accounts, waiting, { data: activity, error }, everyCall, day] = await Promise.all([
     overdueAccounts(admin.school_id, dayInKarachi(new Date())),
     supabase.from('approvals').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('audit_log').select('id,text,created_at').order('created_at', { ascending: false }).limit(5),
     fetchAll<Call>((from, to) => supabase.from('calls').select('id,kind,reason,status,error,ringing_at,answered_at,keypress,created_at,guardians(id,name,profile_id),students(name,class,section)')
       .neq('status', 'draft').gte('created_at', monthAgo).order('created_at', { ascending: false }).order('id').range(from, to).overrideTypes<Call[], { merge: false }>()),
+    schoolDay(dayInKarachi(new Date())),
   ])
   if (error || waiting.error) throw new Error('Could not read the dashboard')
   // The results are about automated calls. The callback list also holds parents who asked in the app.
@@ -32,9 +35,11 @@ export default async function DashboardPage() {
   const now = Date.now(), stats = callStats(calls, now)
   const failed = calls.filter((c) => shownStatus(c, now) === 'failed').slice(0, 3), callbacks = everyCall.filter((c) => c.keypress === '2')
   const who = (c: Call) => c.students ? `${c.students.name}, ${c.students.class}-${c.students.section}` : ''
+  const needCover = lessonsNeedingCover(day)
   const cards = [
     { href: '/admin/finance', label: 'Overdue fee accounts', value: accounts.length, note: `${pkr(accounts.reduce((n, a) => n + a.balance, 0))} outstanding`, tone: 'red' },
     { href: '/admin/approvals', label: 'Pending approvals', value: waiting.count ?? 0, note: 'Drafts waiting for you', tone: 'amber' },
+    { href: '/admin/absence', label: 'Absences needing cover', value: needCover.length, note: day.proposals.some((p) => p.status === 'proposed') ? 'Cover proposed, awaiting approval' : 'Record one in Absence', tone: 'teal' },
   ]
   return (
     <>
@@ -54,7 +59,7 @@ export default async function DashboardPage() {
             availability always come from records, not the AI. Anything that leaves the school goes to <b>Approvals</b> first,
             and every AI call is approved before it rings.
           </p>
-          <div className="chip-row"><Chip tone="teal">Finance</Chip><Chip tone="teal">Parent communication</Chip><Chip tone="teal">AI calls</Chip></div>
+          <div className="chip-row"><Chip tone="teal">Finance</Chip><Chip tone="teal">Parent communication</Chip><Chip tone="teal">AI calls</Chip><Chip tone="teal">Absence and substitutes</Chip></div>
         </section>
         <section className="card split-420">
           <h2 className="label">Recent activity</h2>

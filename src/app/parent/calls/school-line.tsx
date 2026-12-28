@@ -12,11 +12,22 @@ export function SchoolLine({ schoolId }: { schoolId: string }) {
   const [asked, setAsked] = useState<'no' | 'asking' | 'yes' | 'failed'>('no')
   useEffect(() => {
     const supabase = browserClient(), desk = supabase.channel(`desk:${schoolId}`, { config: { private: true } })
-    desk.on('presence', { event: 'sync' }, () => setOnline(Object.keys(desk.presenceState()).length > 0))
-    void supabase.realtime.setAuth().then(() => desk.subscribe((status) => { if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setOnline(false) }))
+    let gone = false, again: ReturnType<typeof setTimeout> | undefined
+    const ask = (sure = false) => void fetch('/api/desk').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(({ online: now }: { online: boolean }) => {
+      if (gone) return
+      clearTimeout(again)
+      // An office page that reloads is away for a moment, so ask once more before saying that nobody is there.
+      setOnline((before) => (now || sure || !before ? now : before))
+      if (!now && !sure) again = setTimeout(() => ask(true), 3000)
+    }).catch(() => { if (!gone) setOnline((before) => before ?? false) })
+    ask()
+    // Our database says when the office opens or closes. The timer covers a lost message.
+    desk.on('broadcast', { event: 'desk' }, () => ask())
+    void supabase.realtime.setAuth().then(() => { if (!gone) desk.subscribe() })
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') ask() }, 15_000)
     const ended = (event: Event) => { setMessage((event as CustomEvent).detail); setAsked('no') }
     window.addEventListener(LIVE_ENDED, ended)
-    return () => { window.removeEventListener(LIVE_ENDED, ended); void supabase.removeChannel(desk) }
+    return () => { gone = true; clearInterval(timer); clearTimeout(again); window.removeEventListener(LIVE_ENDED, ended); void supabase.removeChannel(desk) }
   }, [schoolId])
   const ask = async () => { setAsked('asking'); setAsked(await askCallback().catch(() => false) ? 'yes' : 'failed') }
   const offerCallback = online === false || (!!message && message !== CALL_ENDED)
