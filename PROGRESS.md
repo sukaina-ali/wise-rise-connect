@@ -3,9 +3,8 @@
 ## Now
 
 Part A (setup), step 4: GitHub is connected (private repo `sukaina-ali/wise-rise-connect`).
-Supabase project exists. Publishable key and database connection tested and working (Postgres 17, empty).
-The secret key in `.env.local` is cut short and refused: waiting for the owner to copy the full key.
-Next: retest the secret key, then the Gemini key, then Vercel.
+Supabase is finished: publishable key, secret key and database connection all tested and working.
+Waiting for the owner to put GEMINI_API_KEY and EVAL_TOKEN in `.env.local`. Next: test them, then Vercel.
 
 ## Phases
 
@@ -13,7 +12,7 @@ Part A
 - Step 1, read the docs and click through the prototype: done (all admin, teacher and parent screens)
 - Step 2, check the laptop: done. Node 24.22.1, npm 11.19.1, Git 2.56, Python 3.14.8
 - Step 3, Git, .gitignore, .env.example, PROGRESS.md: done
-- Step 4: GitHub done. Supabase, Gemini and Vercel not started
+- Step 4: GitHub and Supabase done. Gemini and Vercel not started
 - Steps 5 to 8: not started
 
 Phases 0 to 7, 7B, and 8 to 11: not started
