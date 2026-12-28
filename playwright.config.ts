@@ -11,6 +11,12 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL, channel: 'chrome', screenshot: 'only-on-failure' },
+  // These tests share one demo school, so files that change records run after the ones that only read them.
+  projects: [
+    { name: 'fresh-data', testMatch: /fresh-data\.setup/ },
+    { name: 'read', testMatch: /(login|ring)\.spec/, dependencies: ['fresh-data'] },
+    { name: 'finance', testMatch: /finance\.spec/, dependencies: ['read'] },
+  ],
   webServer: process.env.BASE_URL
     ? undefined
     : { command: 'npm run dev -- -p 3100', url: `${baseURL}/api/health`, reuseExistingServer: true, timeout: 60_000 },

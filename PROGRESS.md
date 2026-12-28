@@ -2,12 +2,11 @@
 
 ## Now
 
-Part B, phase 1 (database, security rules, seed data, three logins, design tokens, layouts).
-Live site: https://wise-rise-connect.vercel.app.
-Plan: migration 0003 creates every core table with Row Level Security. Signed-in people can only read; all writes go
-through server code. `src/lib/demo/seed.ts` builds invented data relative to today, and `load_demo_data` swaps it in
-as one step, so the reset button can reuse it. Then the login page and the admin, teacher and parent layouts.
-Next: failing tests in tests/unit/{dates,seed}.test.ts, tests/db/rls.test.ts and tests/e2e/login.spec.ts, then code.
+Part B, phase 2 (finance, approvals, audit log, parent fee card). Live site: https://wise-rise-connect.vercel.app.
+Plan: fee and priority rules in `src/lib/finance/rules.ts`; the fee list reader in `src/lib/finance/import.ts`; the
+steps that must not half-happen (import, payment, approval, decision) as database functions in migration 0004. Then
+/admin/finance, /admin/approvals, /admin/audit, the dashboard cards, and the fee card on /parent.
+Next: failing tests, then code.
 
 ## Phases
 
@@ -24,7 +23,10 @@ Part A
 Phase 0, ring test: done. 7 unit tests and 3 two-window browser tests pass on the laptop and on the live site.
 The office page is /ring-test and the phone page is /ring-test/phone
 
-Phases 1 to 7, 7B, and 8 to 11: not started
+Phase 1, database, security, logins, layouts: done. 29 unit tests, 10 security tests against the real database, and 8
+browser tests pass; the browser tests also pass on the live site. Screens compared with the design at 1440 and 380 px
+
+Phases 2 to 7, 7B, and 8 to 11: not started
 
 ## Decisions
 
@@ -54,6 +56,11 @@ Phases 1 to 7, 7B, and 8 to 11: not started
 - `payments` has an extra `paid_on` date. Without it, a payment made on time but verified late would get a late fee.
 - Demo phone numbers start with +92399, a prefix chosen because it does not appear to be in use.
 - Nobody can change the password or email of the three demo logins, because their password is public.
+- Fee messages are written by a fixed template in code, in the guardian's language, not by Gemini, so an amount can
+  never be wrong. The screen calls them "Draft", not "AI draft".
+- "Reminders" counts reminders that were opened in WhatsApp. The app can't know whether one was sent.
+- An imported payment has no payment date, so it is treated as paid on time. An import never lowers a payment.
+- `approvals` has an extra `payload` column that says what approving should do.
 
 ## Problems
 
