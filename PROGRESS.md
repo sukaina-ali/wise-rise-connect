@@ -304,6 +304,8 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 
 ## For me to check
 
+- Watch the demo video once with the sound on, then upload it. It is on the laptop only, in `for-me/video/`, and `UPLOAD.md` there
+  gives the clicks. Send Claude the link, so it can go at the top of the README.
 - Ring your real phone, between 9 am and 9 pm. On the phone, open the live site, sign in as the parent and tap "Turn on
   calls". On the laptop, sign in as the admin, open AI calls, choose Ali Raza (Class 5, Section B) and Fee reminder, tap
   "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and
