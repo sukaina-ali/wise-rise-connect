@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const groups = [
     { heading: 'Overview', links: [{ href: '/admin', label: 'Dashboard' }, { href: '/admin/approvals', label: 'Approvals', badge: waiting ?? 0 }] },
     { heading: 'Departments', links: [{ href: '/admin/finance', label: 'Finance' }, { href: '/admin/communication', label: 'Parent communication' }, { href: '/admin/calls', label: 'AI calls' }] },
-    { heading: 'Records', links: [{ href: '/admin/audit', label: 'Audit log' }] },
+    { heading: 'Records', links: [{ href: '/admin/families', label: 'Students and families' }, { href: '/admin/audit', label: 'Audit log' }] },
   ]
   return (
     <StaffShell app="Operations" groups={groups}

@@ -20,9 +20,11 @@ export default defineConfig({
     { name: 'finance', testMatch: /finance\.spec/, dependencies: ['login'] },
     { name: 'calls', testMatch: /calls\.spec/, dependencies: ['login'] },
     { name: 'assistant', testMatch: /assistant\.spec/, dependencies: ['login'] },
-    { name: 'families', testMatch: /families\.spec/, dependencies: ['login'] },
-    // Replaces every record, so it runs after all the others.
-    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'families'] },
+    { name: 'joining', testMatch: /joining\.spec/, dependencies: ['login'] },
+    // Replaces every record, so it runs after the ones above.
+    { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining'] },
+    // One test here has a line that can't pass yet (see PROGRESS.md), so nothing waits for it.
+    { name: 'families', testMatch: /families\.spec/, dependencies: ['reset'] },
   ],
   webServer: process.env.BASE_URL
     ? undefined

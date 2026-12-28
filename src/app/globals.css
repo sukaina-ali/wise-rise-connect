@@ -245,3 +245,10 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .answer-card { flex: none; background: var(--cream); display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; } .answer-card p { font-size: 14px; line-height: 1.5; } .answer-card small { font-size: 12px; color: var(--muted); }
 .split-top .pill { font-weight: 400; }
 @media (max-width: 640px) { .doc-table td:last-child { grid-column: 1 / -1; } }
+
+/* Students and families, joining, reset */
+.filters-note { margin-left: auto; max-width: 420px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+.login-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; } .link-center { align-self: center; display: inline-flex; align-items: center; } .login-links a { display: inline-flex; align-items: center; }
+.reset-demo { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.nowrap { white-space: nowrap; }

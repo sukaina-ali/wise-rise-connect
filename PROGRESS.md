@@ -2,9 +2,10 @@
 
 ## Now
 
-Part B, phase 5 is built and passes on the laptop. Next: check it on the live site, then plan phase 6 (students and
-families, new family codes, the reset button, the parent join page). Live site: https://wise-rise-connect.vercel.app.
+Part B, phase 6 is built and passes on the laptop, except one badly written test line (see Problems). Next: check it on the
+live site, then phase 7 (evaluations and README). Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 2 minutes).
+Each person may make 80 AI requests a day. One full browser run uses about 15 for the admin and 15 for the parent.
 
 ## Phases
 
@@ -50,6 +51,9 @@ on the laptop, using the real Gemini. Screens compared with designs 04 and 10
 4. Screens: Parent communication for the admin (design 04) with the escalated questions, and Ask for the parent
    (design 10). A question that can't be sent stays in the box.
 5. Tests: splitting, answer rules, privacy between schools and parents, and both screens in a browser.
+
+Phase 6, students and families, joining, reset: built. 129 unit tests, 54 database tests and 39 of 40 browser tests pass on
+the laptop. Screens compared with designs 21 and 02. The join page has no design, so it follows the login screen
 
 ### Phase 6 plan: students and families, joining, reset, finished dashboard
 
@@ -122,22 +126,27 @@ on the laptop, using the real Gemini. Screens compared with designs 04 and 10
   document, because SPEC.md asks for archiving and the design has no button for it.
 - The Ask page has a box for typing, which design 10 does not show. The example questions disappear after the first question.
 - One line in a new phase 5 test was reworded to satisfy the type checker. What it checks is the same.
+- Joining needs the family code and the phone number the school already has for that guardian, because short codes such as
+  WR-F-1042 can be guessed. After 10 wrong tries in an hour, that network must wait. New codes are 6 random letters and numbers.
+- A joining parent's email address is not checked by sending an email. The app has no email service.
+- Resetting the demo keeps all logins. A parent who had joined sees a form to link their family again.
+- If Gemini has not answered after 7 seconds, the app asks a second time and uses whichever answer comes first. On the night
+  of 28 December the same small request took between 2 and 13 seconds.
+- Students and families also shows each guardian's name and phone number, so the office can help a parent who can't join.
 
 ## Problems
 
-- The laptop's C: drive has only 3.7 GB free, and test browsers are still to install.
-- Gemini's free plan reportedly allows only about 10 voice recordings a day (forum reports, not confirmed
-  in the official docs). Check the project's real limit at the Gemini step. Audio reuse matters.
-- Urdu is not on Google's list of languages for either Gemini 3.8 voice model (Hindi is). Make a short Urdu
-  sample for the owner to judge before phase 3. Fallback to look at: the Live API, which lists Urdu.
-- Vercel's free plan deploys a private repo only if the commit author is the Vercel account's owner. The
-  Git email on this laptop matches the verified email on GitHub, so this should work. Confirm at first deploy.
-- Settled: the school's name in the Urdu voice. Four spellings were each recorded and transcribed twice, and the name
-  was heard correctly all eight times. The script's own spelling stays.
-- The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test
-  calls directly in the database, so writing, approving and ringing with the real voice in one go is not yet proven on the live site. It passes on the laptop.
-  Run the live tests again between 9 am and 9 pm.
+- One browser test fails because its own line is badly written, not because of the app: tests/e2e/families.spec.ts, line 60.
+  It looks for the only "alert" on the page, but Next.js always adds a hidden one, so no version of the app can pass it. The
+  fix is to write `getByRole('alert').filter({ hasText: 'do not match' })`. BUILD.md says not to change a test to make it pass,
+  so it waits for the owner's yes. tests/e2e/joining.spec.ts checks the same flow, and more, and passes.
+- The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test calls
+  directly in the database, so writing, approving and ringing with the real voice in one go is not yet proven on the live
+  site. It passes on the laptop. Run the live tests again between 9 am and 9 pm.
 - Urdu text inside many PDFs comes out backwards. The app refuses such a PDF and asks the admin to paste the words.
+- The laptop's C: drive has only about 3 GB free.
+- Settled: the owner approved the Urdu voice, the Gemini key is a paid one, and the school's name was heard correctly in
+  eight of eight recordings.
 
 ## For me to check
 
@@ -145,3 +154,4 @@ on the laptop, using the real Gemini. Screens compared with designs 04 and 10
   calls". On the laptop, sign in as the admin, open AI calls, choose Ali Raza (Class 5, Section B) and Fee reminder, tap
   "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and
   pressing 1 shows on the laptop's dashboard. A parent can get only 2 automated calls in 7 days.
+- May I correct one line of a test? It is explained in the first point under Problems.

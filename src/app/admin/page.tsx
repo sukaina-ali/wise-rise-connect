@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { PageHeader } from '@/components/page-header'
 import { Chip } from '@/components/chip'
+import { DEMO_SCHOOL_ID } from '@/lib/demo/accounts'
 import { requireRole } from '@/lib/auth'
 import { REASONS, type Reason } from '@/lib/calls/script'
 import { callStats, shownStatus, type CallState } from '@/lib/calls/status'
@@ -9,6 +10,7 @@ import { overdueAccounts } from '@/lib/finance/accounts'
 import { pkr } from '@/lib/finance/rules'
 import { fetchAll } from '@/lib/supabase/fetch-all'
 import { userClient } from '@/lib/supabase/server'
+import { ResetDemo } from './reset-demo'
 
 type Call = CallState & { id: string; reason: Reason; error: string | null; created_at: string; guardians: { name: string }; students: { name: string; class: string; section: string } | null }
 
@@ -76,6 +78,7 @@ export default async function DashboardPage() {
           </ul>
         </section>
       </div>
+      {admin.school_id === DEMO_SCHOOL_ID && <ResetDemo />}
     </>
   )
 }
