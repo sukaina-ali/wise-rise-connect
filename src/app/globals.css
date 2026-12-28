@@ -6,3 +6,20 @@ body { margin: 0; background: #F4F1EA; color: #1B2430; font-family: var(--font-i
 .setup-card p { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; }
 .ok { background: #E7F4EC; color: #17803D; }
 .bad { background: #FDECEA; color: #B42318; }
+.wait { background: #ECE7DC; color: #3E4855; }
+.ring-help { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #5B6573; }
+button { font-family: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+button:focus-visible { outline: 2px solid #E8A33D; outline-offset: 2px; }
+.b1, .b3 { width: 100%; min-height: 44px; margin-top: 14px; padding: 0 18px; border: 0; border-radius: 10px; font-size: 14px; }
+.b1 { background: #0F4C5C; color: #FFFFFF; font-weight: 600; }
+.b3 { background: #E8A33D; color: #1B2430; font-weight: 700; }
+.call-screen { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; padding: 90px 24px 60px; box-sizing: border-box; background: #0A3540; color: #FFFFFF; }
+.call-kind { font-size: 14px; color: #9FC0C7; }
+.call-logo { width: 96px; height: 96px; margin-top: 28px; border-radius: 50%; background: #E8A33D; color: #1B2430; display: flex; align-items: center; justify-content: center; font: 700 34px var(--font-space-grotesk), sans-serif; }
+.call-name { margin-top: 20px; font: 700 26px var(--font-space-grotesk), sans-serif; }
+.call-line { margin-top: 6px; font-size: 15px; color: #D6E4E7; }
+.call-actions { margin-top: auto; display: flex; gap: 70px; }
+.call-actions button { width: 68px; height: 68px; border: 0; border-radius: 50%; color: #FFFFFF; font-size: 13px; font-weight: 600; }
+.call-decline { background: #D92D20; }
+.call-accept { background: #17803D; }

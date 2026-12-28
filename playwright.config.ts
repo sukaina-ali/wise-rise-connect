@@ -7,7 +7,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 45_000,
   expect: { timeout: 15_000 },
-  workers: 2,
+  workers: 3,
+  fullyParallel: true,
   reporter: 'list',
   use: { baseURL, channel: 'chrome', screenshot: 'only-on-failure' },
   webServer: process.env.BASE_URL
