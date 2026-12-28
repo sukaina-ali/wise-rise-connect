@@ -2,8 +2,8 @@
 
 ## Now
 
-Part B. All phases, 0 to 11, are built. Next: check phase 11 on the live site, then an independent review of the live app against
-SPEC.md, then hand over.
+Part B. All phases, 0 to 11, are built. Next: an independent review of the live app against SPEC.md, fix what matters,
+then hand over.
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
 Each person may make 80 AI requests a day. One full browser run uses about 55 of the app's 200.
@@ -60,7 +60,8 @@ Gemini, and so do the login, finance, cover, attendance and reset ones. Screen c
 
 Phase 11, marks, comments, results, meetings, notices: built. In one full run on the laptop, 179 unit tests, 98 database tests and 69 browser
 tests pass with the real Gemini. The families test under Problems fails, and the one after it is skipped. Screens compared with
-designs 09, 11, 12, 14, 16 and 17. 20 sample comments and summaries were read by the builder: every number and direction was right
+designs 09, 11, 12, 14, 16 and 17. 20 sample comments and summaries were read by the builder: every number and direction was right.
+Its 7 browser tests also pass on the live site (commit 6a71f33)
 
 Phase 5, school assistant, documents, escalated questions: built. 126 unit tests, 48 database tests and 34 browser tests pass
 on the laptop, using the real Gemini. Screens compared with designs 04 and 10
