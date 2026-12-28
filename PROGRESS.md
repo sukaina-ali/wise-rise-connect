@@ -3,7 +3,7 @@
 ## Now
 
 Part B. All phases, 0 to 11, are built. An independent review of the live app is done and its
-findings are fixed on the laptop. Next: publish, run every browser test on the live site, then hand over.
+findings are fixed and live. What is left is under "For me to check", and running the evaluations once more (see Problems).
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
 Each person may make 80 AI requests a day. One full browser run uses about 55 of the app's 200.
@@ -57,6 +57,10 @@ the database did not. The step works again since phase 10's database part was ap
 
 Phase 10, admissions: built. 161 unit tests for phases 1 to 10 and 90 database tests pass. The 4 new browser tests pass with the real
 Gemini, and so do the login, finance, cover, attendance and reset ones. Screen compared with design 19. They also pass on the live site (commit 8851d9f)
+
+Independent review, 29 December: 3 serious, 6 medium and 4 small findings. All are fixed except open sign-up in Supabase, which only
+the owner can switch off. Full run on the live site (commit 4242f71): 76 browser tests pass, the families test under Problems fails and
+the one after it is skipped. 191 unit tests and 106 database tests pass.
 
 Phase 11, marks, comments, results, meetings, notices: built. In one full run on the laptop, 179 unit tests, 98 database tests and 69 browser
 tests pass with the real Gemini. The families test under Problems fails, and the one after it is skipped. Screens compared with
@@ -287,6 +291,9 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test calls
   directly in the database, so writing, approving and ringing with the real voice in one go is not yet proven on the live
   site. It passes on the laptop. Run the live tests again between 9 am and 9 pm.
+- The evaluations (20 of 20) ran before the review's fixes, which made two number checks stricter. They were not run again, because
+  the daily AI limit had too little left. 12 new scripts, all six reasons in both languages, passed the new check.
+  To run them again on another day: `python evals/run_evals.py`.
 - A live call may not connect when both people are on mobile data, because that needs a paid relay server. The app says so
   after 20 seconds, logs the call as failed and suggests Wi-Fi.
 - Once, with three jobs running on the laptop, the parent's sign-in hung for a minute. Five repeats were fine (1.4 seconds).
