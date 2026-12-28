@@ -1,11 +1,13 @@
 import type { Ask } from '../calls/safety'
 import { addDays, dayInKarachi, formatDay } from '../dates'
+import { numbersIn } from '../numbers'
 
 export type Part = { title: string; chunk: string }
 export type Answer = { outcome: 'answered' | 'not_found' | 'sensitive'; answer: string; sources: string[] }
 
 export const NOT_FOUND = 'The school’s documents do not answer this, so I can’t either. Your question has been passed to the office.'
 export const SENSITIVE = 'Thank you for telling us. This needs a person, not an automatic answer, so it has gone straight to the school office. If someone is in danger now, please phone the school or the emergency services.'
+export const UNCHECKED = 'The assistant can’t answer right now, so your question has gone straight to the school office. If someone is in danger now, please phone the school or the emergency services.'
 
 /** Questions offered on both screens. */
 export const EXAMPLES = ['Is school open on Friday?', 'What is the late fee?', 'When is the next admission test?', 'Can I pay fees in instalments?', 'My son is being bullied in class.']
@@ -27,7 +29,6 @@ const ANSWER_SCHEMA = {
   type: 'object', required: ['found', 'answer', 'sources'],
   properties: { found: { type: 'boolean' }, answer: { type: 'string' }, sources: { type: 'array', items: { type: 'integer' } } },
 }
-const numbers = (text: string) => (text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) ?? []).map(Number)
 
 /** It can only use what `search` finds. It never sees fees, students or guardians. */
 export async function answerQuestion(question: string, { ask, search, today = dayInKarachi(new Date()) }: { ask: Ask; search: (question: string) => Promise<Part[]>; today?: string }): Promise<Answer> {
@@ -45,7 +46,17 @@ export async function answerQuestion(question: string, { ask, search, today = da
   const used = reply.sources.map((n) => parts[Number(n) - 1])
   if (!used.length || used.some((p) => !p)) return none
   // Every number in the answer must be in the excerpts it names, or in the calendar. A made-up amount is never shown.
-  const known = new Set(numbers(`${calendar} ${used.map((p) => p.chunk).join(' ')}`))
-  if (numbers(reply.answer).some((n) => !known.has(n))) return none
+  const known = new Set(numbersIn(`${calendar} ${used.map((p) => p.chunk).join(' ')}`))
+  if (numbersIn(reply.answer).some((n) => !known.has(n))) return none
   return { outcome: 'answered', answer: reply.answer.trim(), sources: [...new Set(used.map((p) => p.title))] }
+}
+
+/** For a parent, a failure must not lose the question. Nobody could check it, so the office gets it as sensitive. */
+export async function forParent(ask: () => Promise<Answer>): Promise<Answer> {
+  try {
+    return await ask()
+  } catch (error) {
+    console.error('[assistant] failed, so the question went to the office:', (error as Error).message)
+    return { outcome: 'sensitive', answer: UNCHECKED, sources: [] }
+  }
 }

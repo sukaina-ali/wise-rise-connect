@@ -84,6 +84,14 @@ test('an approved message that nobody opened stays on the page', async () => {
   expect((await db.from('approvals').insert(Array.from({ length: 25 }, (_, i) => ({ school_id: DEMO_SCHOOL_ID, department: 'Finance', action: 'Filler', record_label: `Filler ${i}`, subject_type: 'filler', subject_id: crypto.randomUUID(), draft: 'x', reason: 'x', status: 'rejected', decided_at: at(i) })))).error).toBeNull()
   await office.goto('/admin/approvals')
   await expect(office.getByRole('article').filter({ hasText: 'Hamza unopened' }).getByRole('link', { name: 'Open in WhatsApp' })).toBeVisible()
+
+  // Once the family pays, the message is out of date and can no longer be sent.
+  const { data: fee } = await db.from('fees').select('id').eq('student_id', s.id).order('month').limit(1).single()
+  expect((await db.rpc('record_payment', { p_school: DEMO_SCHOOL_ID, p_actor: null, p_fee: fee!.id, p_amount: 100, p_paid_on: dayInKarachi(new Date()), p_reference: `REV-${Date.now()}` })).error).toBeNull()
+  await office.reload()
+  const card = office.getByRole('article').filter({ hasText: 'Hamza unopened' })
+  await expect(card).toContainText('A payment was recorded after this was drafted')
+  await expect(card.getByRole('link', { name: 'Open in WhatsApp' })).toHaveCount(0)
 })
 
 test('a question still reaches the office when the assistant can’t answer', async () => {

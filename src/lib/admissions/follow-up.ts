@@ -1,4 +1,5 @@
 import type { Ask } from '../calls/safety'
+import { numbersIn } from '../numbers'
 
 export type EnquiryStatus = 'new' | 'contacted' | 'visit' | 'follow_up' | 'closed'
 export const ENQUIRY_STATUS: Record<EnquiryStatus, [tone: 'teal' | 'grey' | 'green' | 'amber', label: string]> = {
@@ -13,7 +14,6 @@ export const shownStatus = (status: EnquiryStatus, taskDue: string | null, today
 export const NO_PROMISE = 'Seats are confirmed only after the assessment and the admissions office’s decision, so we can’t promise admission at this stage.'
 const MAX_WORDS = 90
 const PROMISE = /\b(guarantee\w*|promis\w+|assur\w+|certain(ly)?|definite(ly)?|reserv\w+|secured?|admitted|accepted|confirmed)\b|\bwill (get|have|receive|be given|be offered) (a |an |the |his |her )?(seat|place|admission)/i
-const numbers = (text: string) => (text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) ?? []).map(Number)
 
 /** Why this text can't be used, or an empty list. The words are checked in code, whatever Gemini says about them. */
 export function checkFollowUp(body: string, { cls }: EnquiryFacts, document: string): string[] {
@@ -21,7 +21,7 @@ export function checkFollowUp(body: string, { cls }: EnquiryFacts, document: str
   if (!words) return ['It is empty.']
   if (words > MAX_WORDS) reasons.push(`It has ${words} words. The most allowed is ${MAX_WORDS}.`)
   if (PROMISE.test(body)) reasons.push('It uses words that can sound like a promise of a place.')
-  const known = new Set([...numbers(document), Number(cls)]), invented = numbers(body).filter((n) => !known.has(n))
+  const known = new Set([...numbersIn(document), Number(cls)]), invented = numbersIn(body).filter((n) => !known.has(n))
   if (invented.length) reasons.push(`It says ${invented.join(', ')}, which is not in the admissions document.`)
   return reasons
 }

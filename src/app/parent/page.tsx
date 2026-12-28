@@ -7,7 +7,7 @@ import type { Fee } from '@/lib/finance/rules'
 import { userClient } from '@/lib/supabase/server'
 import { FeeCard } from './fee-card'
 
-type Row = { id: string; name: string; class: string; section: string; fees: (Fee & { payment_claims: { id: string }[] })[] }
+type Row = { id: string; name: string; class: string; section: string; fees: (Fee & { payment_claims: { closed_at: string | null }[] })[] }
 
 type Notice = { id: string; title: string; body: string; class: string | null; section: string | null; published_at: string }
 const NEW_MS = 3 * 86_400_000
@@ -16,14 +16,14 @@ export default async function ParentHomePage({ searchParams }: { searchParams: P
   await requireRole('parent')
   const supabase = await userClient()
   const [{ data, error }, notices] = await Promise.all([supabase.from('students')
-    .select('id,name,class,section,fees(id,month,amount_due,late_fee,due_date,payments(amount,paid_on),payment_claims(id))').order('name').overrideTypes<Row[], { merge: false }>(),
+    .select('id,name,class,section,fees(id,month,amount_due,late_fee,due_date,payments(amount,paid_on),payment_claims(closed_at))').order('name').overrideTypes<Row[], { merge: false }>(),
     // The database shows a parent only approved notices, for the whole school or their own children's classes.
     supabase.from('notices').select('id,title,body,class,section,published_at').order('published_at', { ascending: false }).limit(20).overrideTypes<Notice[], { merge: false }>()])
   if (error || notices.error) throw new Error('Could not read the children and notices')
   const { child } = await searchParams
   const selected = data.find((c) => c.id === child)?.id ?? null
   const shown = data.filter((c) => !selected || c.id === selected)
-  const card = feeCard(shown.map((c) => ({ name: c.name, fees: c.fees.map((f) => ({ ...f, claimed: f.payment_claims.length > 0 })) })), dayInKarachi(new Date()))
+  const card = feeCard(shown.map((c) => ({ name: c.name, fees: c.fees.map((f) => ({ ...f, claimed: f.payment_claims.some((c) => !c.closed_at) })) })), dayInKarachi(new Date()))
   const now = Date.now(), first = (name: string) => name.split(' ')[0]
   const news = notices.data.flatMap((n) => {
     const kids = shown.filter((c) => c.class === n.class && c.section === n.section)

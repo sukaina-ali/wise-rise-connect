@@ -5,7 +5,7 @@ import { useActionState, useState, useTransition } from 'react'
 import { Chip, type Tone } from '@/components/chip'
 import type { Account } from '@/lib/finance/accounts'
 import { pkr, type PriorityLevel } from '@/lib/finance/rules'
-import { recordPayment, sendDraft, type Result } from './actions'
+import { noPaymentFound, recordPayment, sendDraft, type Result } from './actions'
 
 const TONES: Record<PriorityLevel, Tone> = { Escalate: 'red', High: 'red', 'Check receipt': 'amber', Medium: 'amber', Low: 'grey' }
 const buttonText = (level: PriorityLevel) => (level === 'Escalate' ? 'Review escalation' : level === 'Check receipt' ? 'Draft receipt request' : 'Draft reminder')
@@ -60,7 +60,7 @@ export function FinanceTable({ accounts, waiting, today, startClass, startSectio
           </table>
         </div>
       )}
-      {chosen && open?.view === 'draft' && <DraftCard key={chosen.id} account={chosen} waiting={waiting.includes(chosen.id)} />}
+      {chosen && open?.view === 'draft' && <DraftCard key={`${chosen.id}-${chosen.level}`} account={chosen} waiting={waiting.includes(chosen.id)} />}
       {chosen && open?.view === 'payment' && <PaymentCard key={chosen.id} account={chosen} today={today} onDone={() => setOpen(null)} />}
     </>
   )
@@ -78,6 +78,7 @@ function DraftCard({ account: a, waiting }: { account: Account; waiting: boolean
       <p className="draft draft-large" dir="auto">{a.draft.text}</p>
       {result && !result.ok && <p className="notice notice-red" role="alert">{result.error}</p>}
       <div className="button-row"><button type="button" className="btn btn-primary" disabled={pending || sent} onClick={() => start(async () => setResult(await sendDraft(a.id)))}>{sent ? 'In approval queue' : pending ? 'Sending…' : label}</button>
+        {a.level === 'Check receipt' && <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => start(async () => { const done = await noPaymentFound(a.id).catch((): Result => ({ ok: false, error: 'That did not save. Check your internet and try again.' })); if (!done.ok) setResult(done) })}>No payment found</button>}
         {a.level !== 'Escalate' && <Link className="btn btn-secondary" href={`/admin/calls?student=${a.id}&reason=fee`}>Phone the parent instead</Link>}
       </div>
     </section>

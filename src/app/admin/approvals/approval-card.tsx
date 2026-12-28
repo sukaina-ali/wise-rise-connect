@@ -6,7 +6,7 @@ import { decide, markOpened } from './actions'
 
 export type ApprovalItem = {
   id: string; department: string; action: string; record: string; draft: string; reason: string; when: string
-  status: 'pending' | 'approved' | 'rejected'; tone: 'amber' | 'green' | 'red'; label: string; whatsapp: { link: string; openedAt: string | null } | null
+  status: 'pending' | 'approved' | 'rejected'; tone: 'amber' | 'green' | 'red'; label: string; whatsapp: { link: string; openedAt: string | null } | null; outdated: boolean
 }
 
 export function ApprovalCard({ item }: { item: ApprovalItem }) {
@@ -28,6 +28,7 @@ export function ApprovalCard({ item }: { item: ApprovalItem }) {
           <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => choose('rejected')}>Reject</button>
         </div>
       )}
+      {item.outdated && <p className="notice">A payment was recorded after this was drafted, so it can’t be sent. Make a new one in Finance if it is still needed.</p>}
       {item.whatsapp && (
         <div className="button-row">
           <a className="btn btn-primary" href={item.whatsapp.link} target="_blank" rel="noreferrer" onClick={() => start(() => markOpened(item.id))}>Open in WhatsApp</a>

@@ -1,4 +1,5 @@
 import 'server-only'
+import { dayInKarachi } from '../dates'
 import { fetchAll } from '../supabase/fetch-all'
 import { serviceClient } from '../supabase/admin'
 import { feeMessage, monthName } from './messages'
@@ -8,7 +9,7 @@ type Guardian = { id: string; name: string; phone_e164: string; language: 'ur' |
 type StudentRow = {
   id: string; name: string; class: string; section: string
   families: { guardians: Guardian[] }
-  fees: (Fee & { payment_claims: { id: string }[] })[]
+  fees: (Fee & { payment_claims: { closed_at: string | null }[] })[]
   messages: { created_at: string }[]
 }
 export type Draft = { action: string; kind: 'fee_reminder' | 'receipt_request' | 'escalation'; text: string }
@@ -30,7 +31,7 @@ export async function overdueAccounts(school: string, today: string, studentId?:
   const db = serviceClient()
   const students = await fetchAll<StudentRow>((from, to) => {
     let query = db.from('students')
-      .select('id,name,class,section,families(guardians(id,name,phone_e164,language,profile_id)),fees(id,month,amount_due,late_fee,due_date,payments(amount,paid_on),payment_claims(id)),messages(created_at)')
+      .select('id,name,class,section,families(guardians(id,name,phone_e164,language,profile_id)),fees(id,month,amount_due,late_fee,due_date,payments(amount,paid_on),payment_claims(closed_at)),messages(created_at)')
       .eq('school_id', school).eq('messages.kind', 'fee_reminder').not('messages.opened_at', 'is', null)
     if (studentId) query = query.eq('id', studentId)
     return query.order('id').range(from, to).overrideTypes<StudentRow[], { merge: false }>()
@@ -42,8 +43,8 @@ export async function overdueAccounts(school: string, today: string, studentId?:
     if (!account || !guardian) return []
     const { months, balance, days } = account
     const oldest = s.fees.find((f) => f.id === months[0].id)!.due_date
-    const reminders = s.messages.filter((m) => m.created_at.slice(0, 10) > oldest).length
-    const openClaim = months.some((m) => s.fees.find((f) => f.id === m.id)!.payment_claims.length > 0)
+    const reminders = s.messages.filter((m) => dayInKarachi(new Date(m.created_at)) > oldest).length
+    const openClaim = months.some((m) => s.fees.find((f) => f.id === m.id)!.payment_claims.some((c) => !c.closed_at))
     const { level, why } = priority({ balance, days, reminders, openClaim })
     const first = months[0], last = months[months.length - 1]
     const detail = months.length > 1

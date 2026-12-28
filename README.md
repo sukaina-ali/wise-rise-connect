@@ -151,6 +151,7 @@ Ringing in the app and live calls cost nothing. The same words are never recorde
 - A live call may fail to connect when both people are on mobile data, because the app has no paid relay server. After 20 seconds it says so and suggests Wi-Fi.
 - An approved WhatsApp message opens in WhatsApp for a person to send. The app can't tell whether it was sent.
 - Urdu inside many PDF files can't be read correctly. The app says so and asks for the words to be pasted.
+- The assistant's code check compares numbers written as digits. An amount written in words is checked only by the AI's instructions.
 - Gemini is sometimes slow. A script usually takes 5 to 15 seconds.
 - A joining parent's email address is not verified, because the app has no email service.
 - The Urdu voice was judged by one Urdu speaker. Google does not list Urdu among this voice model's languages.

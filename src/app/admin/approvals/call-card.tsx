@@ -7,7 +7,7 @@ import { approve } from '../calls/actions'
 import { decide, writeAbsence } from './actions'
 import type { ApprovalItem } from './approval-card'
 
-export type CallItem = { id: string; to: string; script: string | null; checked: boolean; reasons: string[]; writing: boolean; result: { tone: Tone; label: string } | null }
+export type CallItem = { id: string; to: string; joined: boolean; script: string | null; checked: boolean; reasons: string[]; writing: boolean; result: { tone: Tone; label: string } | null }
 
 /** An absence call: Gemini writes it, an admin approves it, and the calling rules are checked again before it rings. */
 export function CallCard({ item, call }: { item: ApprovalItem; call: CallItem }) {
@@ -30,6 +30,7 @@ export function CallCard({ item, call }: { item: ApprovalItem; call: CallItem })
       {call.script ? <p className="draft" dir="auto">{call.script}</p>
         : waiting && <p className="small muted" role="status">{writing ? 'Gemini is writing this call. It appears here by itself.' : 'The words of this call are not written yet.'}</p>}
       <p className="small"><b>Absence check</b> · in-app call to {call.to}</p>
+      {waiting && !call.joined && <p className="notice">{call.to} has not joined the app yet, so nobody will hear this call. Please contact the family another way.</p>}
       <p className="small"><b>Reason:</b> {item.reason}</p>
       {waiting && call.reasons.length > 0 && <div className="notice notice-red" role="alert">{call.checked ? 'It can’t ring now. ' : 'This script did not pass the checks. '}{call.reasons.join(' ')}</div>}
       {error && <p className="notice notice-red" role="alert">{error}</p>}

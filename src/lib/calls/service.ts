@@ -54,18 +54,28 @@ async function save(admin: Person, s: Saved): Promise<CallDraft> {
   return { id: data, script: s.script, ok: s.ok, reasons: s.reasons }
 }
 
+/** A call may only say what the records say today. Returns why it can't be made, or an empty text. */
+async function notTrueToday(school: string, student: { id: string; name: string }, reason: Reason) {
+  const today = dayInKarachi(new Date())
+  if (reason === 'fee' && !(await overdueAccounts(school, today, student.id)).length) return `${student.name} has no overdue fees, so this call can’t be made.`
+  if (reason !== 'absent') return ''
+  const { data, error } = await serviceClient().from('attendance').select('id').eq('school_id', school).eq('student_id', student.id).eq('day', today).eq('absent', true).maybeSingle()
+  if (error) throw new Error(`Could not read the attendance: ${error.message}`)
+  return data ? '' : `${student.name} is not marked absent today, so this call can’t be made.`
+}
+
 export async function generateCall(admin: Person, studentId: string, reason: Reason, call: string | null): Promise<CallDraft> {
   const { student, guardian } = await findStudent(admin.school_id, studentId)
   if (guardian.opted_out) throw new CallError(`${guardian.name} opted out of automated calls.`)
-  const today = dayInKarachi(new Date())
-  if (reason === 'fee' && !(await overdueAccounts(admin.school_id, today, studentId)).length) throw new CallError('This student has no overdue fees.')
+  const today = dayInKarachi(new Date()), wrong = await notTrueToday(admin.school_id, student, reason)
+  if (wrong) throw new CallError(wrong)
   const written = await writeScript(reason, { language: guardian.language, guardian: guardian.name, student: student.name, class: student.class, section: student.section, today }, limitedAsk(admin.id))
   return save(admin, { call, guardian: guardian.id, student: student.id, reason, ...written })
 }
 
-type CallRow = { id: string; reason: Reason; guardian_id: string; student_id: string; status: string; guardians: { language: 'ur' | 'en'; opted_out: boolean } }
+type CallRow = { id: string; reason: Reason; guardian_id: string; student_id: string; status: string; guardians: { language: 'ur' | 'en'; opted_out: boolean }; students: { name: string } }
 async function findCall(school: string, id: string) {
-  const { data, error } = await serviceClient().from('calls').select('id,reason,guardian_id,student_id,status,guardians(language,opted_out)').eq('school_id', school).eq('id', id).eq('kind', 'ai')
+  const { data, error } = await serviceClient().from('calls').select('id,reason,guardian_id,student_id,status,guardians(language,opted_out),students(name)').eq('school_id', school).eq('id', id).eq('kind', 'ai')
     .maybeSingle().overrideTypes<CallRow, { merge: false }>()
   if (error) throw new Error(`Could not read the call: ${error.message}`)
   if (!data) throw new CallError('This call was not found.')
@@ -95,6 +105,9 @@ export async function callBlocks(school: string, studentId: string, now: Date) {
 /** Records the approval, unless a calling rule stops this call. Returns the rules that stopped it. */
 export async function approveCall(admin: Person, id: string, script: string): Promise<{ blocked: string[] }> {
   const db = serviceClient(), call = await findCall(admin.school_id, id)
+  // The fee may have been paid since the words were written. The database checks an absence itself.
+  const wrong = call.reason === 'fee' ? await notTrueToday(admin.school_id, { id: call.student_id, name: call.students.name }, 'fee') : ''
+  if (wrong) throw new CallError(wrong)
   const blocked = await rulesFor(call.guardian_id, call.guardians.opted_out, new Date())
   const { error: failed } = blocked.length
     ? await db.rpc('block_call', { p_school: admin.school_id, p_actor: admin.id, p_call: id, p_reasons: blocked })

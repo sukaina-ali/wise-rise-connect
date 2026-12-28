@@ -2,8 +2,8 @@
 
 ## Now
 
-Part B. All phases, 0 to 11, are built. Next: an independent review of the live app against SPEC.md, fix what matters,
-then hand over.
+Part B. All phases, 0 to 11, are built. An independent review of the live app is done and its
+findings are fixed on the laptop. Next: publish, run every browser test on the live site, then hand over.
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
 Each person may make 80 AI requests a day. One full browser run uses about 55 of the app's 200.
@@ -269,6 +269,13 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - The "Tomorrow" card in design 09 was not built. SPEC.md asks only for the fee card and notices on Home.
 - One phase 11 database test was corrected after it failed once. It should ask twice for the same meeting time, but read the clock
   twice, so the times could differ by a millisecond. It now reads the clock once. What it expects is the same.
+- Review: a fee draft can't be approved when what the family owes has changed since. A message approved before a payment loses its
+  WhatsApp button, because the amount in it is wrong.
+- Review: a replaced family code is remembered only so that a fee list with the old code still finds the same family. It lets nobody join.
+- Review: when the assistant fails or the daily AI limit is used up, the parent's question still goes to the office, marked Sensitive,
+  because nobody checked it. One parent can send 100 questions a day.
+- Review: "No payment found" was added in Finance, so "I have paid" can be answered. No balance changes, and the parent can say it again.
+- Review: a call script may have a year only straight after a month. Any other number from 100 up counts as an amount.
 - Suggestion, not built: a way to remove a teacher absence that was recorded by mistake.
 
 ## Problems
@@ -296,6 +303,9 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
   calls". On the laptop, sign in as the admin, open AI calls, choose Ali Raza (Class 5, Section B) and Fee reminder, tap
   "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and
   pressing 1 shows on the laptop's dashboard. A parent can get only 2 automated calls in 7 days.
+- Switch off open sign-up in Supabase, which this app does not need. The review found no data exposed by it. Open supabase.com, your
+  project, then Authentication, then "Sign In / Providers", turn off "Allow new users to sign up", and save. Parents can still
+  join with their family code, because the server makes their login.
 - May I correct one line of a test? It is explained in the first point under Problems.
 - Try a live call with two real devices. Sign in as the admin on the laptop and as the parent on the phone. On the phone open
   Calls and tap "Call the school". Allow the microphone on both and tap Accept on the laptop. Check that you hear each other.

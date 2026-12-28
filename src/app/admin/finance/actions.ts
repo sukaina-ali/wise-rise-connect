@@ -21,7 +21,7 @@ export async function sendDraft(studentId: string): Promise<Result> {
     const { action, kind, text } = a.draft
     await sendForApproval(admin, {
       department: 'Finance', action, record: `${a.name}, Class ${a.class}-${a.section}, ${pkr(a.balance)}`, subjectType: 'fee_account', subjectId: a.id, draft: text, reason: a.why,
-      payload: kind === 'escalation' ? {} : { message: { kind, guardian_id: a.guardian.id, student_id: a.id } },
+      payload: kind === 'escalation' ? { balance: a.balance } : { balance: a.balance, message: { kind, guardian_id: a.guardian.id, student_id: a.id } },
     })
     revalidatePath('/admin', 'layout')
     return { ok: true }
@@ -29,6 +29,15 @@ export async function sendDraft(studentId: string): Promise<Result> {
     console.error('[finance] draft failed:', (error as Error).message)
     return { ok: false, error: TRY_AGAIN }
   }
+}
+
+/** The office looked and found no payment, so the account is followed up as before. No balance changes. */
+export async function noPaymentFound(studentId: string): Promise<Result> {
+  const admin = await requireRole('admin')
+  const { data, error } = await serviceClient().rpc('close_claims', { p_school: admin.school_id, p_actor: admin.id, p_student: studentId })
+  if (error) { console.error('[finance] claim not closed:', error.code); return { ok: false, error: TRY_AGAIN } }
+  revalidatePath('/admin', 'layout')
+  return data ? { ok: true } : { ok: false, error: 'This was already answered. Please reload the page.' }
 }
 
 export async function recordPayment(_: Result | null, form: FormData): Promise<Result> {

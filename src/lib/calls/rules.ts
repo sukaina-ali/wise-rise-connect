@@ -1,3 +1,5 @@
+import { plainDigits } from '../numbers'
+
 export const MAX_WORDS = 60
 export const CALL_HOURS = { from: 9, to: 21 }
 export const MAX_CALLS = 2
@@ -7,16 +9,21 @@ export const countWords = (text: string) => text.split(/\s+/).filter((word) => /
 
 /** Urdu text can hold the same letter or number in several forms, so make them one form before checking. */
 function plain(text: string) {
-  return text.normalize('NFC')
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
-    .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u064B-\u0652\u200B-\u200F]/g, '').replace(/٬/g, ',')
+  return plainDigits(text.normalize('NFC'))
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u064B-\u0652\u200B-\u200F]/g, '')
 }
 
 const MONEY = /\b(pkr|rs|rupees?|rupay|rupaye|hundred|thousand|lakh|lac|crore)\b|₨|\/-|\d\s*k\b|روپ|ہزار|لاکھ|کروڑ|(^|\s)سو(\s|$)/i
 
+// Rs2000, without a space, has no word ending after Rs.
+const MONEY_NUMBER = /\b(pkr|rs)\.?\s*\d/i
+// A year counts as a year only straight after a month. Anywhere else, 2050 could be an amount.
+const MONTH = 'january|february|march|april|may|june|july|august|september|october|november|december|جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر'
+const YEAR = new RegExp(`(\\d{1,2}\\s+(${MONTH})\\s*[,،]?|(${MONTH}))\\s*20\\d\\d(?!\\d)`, 'gi')
+
 function saysAmount(text: string) {
-  if (MONEY.test(text) || /\d,\d{3}/.test(text)) return true
-  return (text.match(/\d+/g) ?? []).some((n) => Number(n) >= 100 && !/^20\d\d$/.test(n))
+  if (MONEY.test(text) || MONEY_NUMBER.test(text) || /\d,\d{3}/.test(text)) return true
+  return (text.replace(YEAR, '$1').match(/\d+/g) ?? []).some((n) => Number(n) >= 100)
 }
 
 /** The rules every call script must pass. Returns the reasons it fails, or an empty list. */

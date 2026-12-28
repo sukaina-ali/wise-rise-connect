@@ -1,5 +1,6 @@
 import type { Part } from '../assistant/answer'
 import type { Ask } from '../calls/safety'
+import { numbersIn } from '../numbers'
 
 export class NoticeError extends Error {}
 export type Notice = { title: string; body: string; source: string }
@@ -15,7 +16,6 @@ const SCHEMA = {
   properties: { found: { type: 'boolean' }, title: { type: 'string' }, body: { type: 'string' }, sources: { type: 'array', items: { type: 'integer' } } },
 }
 const NOT_COVERED = 'The approved school documents do not cover this topic, so there is nothing to draft from. Try other words, or add a document first.'
-const numbers = (text: string) => (text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) ?? []).map(Number)
 const plain = (text: unknown) => (typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '')
 
 export async function draftNotice(topic: string, parts: Part[], ask: Ask): Promise<Notice> {
@@ -25,7 +25,7 @@ export async function draftNotice(topic: string, parts: Part[], ask: Ask): Promi
   const title = plain(reply?.title), body = plain(reply?.body), used = Array.isArray(reply?.sources) ? reply.sources.map((n) => parts[Number(n) - 1]) : []
   if (reply?.found !== true || !title || !body || !used.length || used.some((p) => !p)) throw new NoticeError(NOT_COVERED)
   if (title.length > 90 || body.length > 400) throw new NoticeError('The draft was too long, so it is not shown. Please try again.')
-  const known = new Set(numbers(used.map((p) => p.chunk).join(' '))), invented = numbers(`${title} ${body}`).filter((n) => !known.has(n))
+  const known = new Set(numbersIn(used.map((p) => p.chunk).join(' '))), invented = numbersIn(`${title} ${body}`).filter((n) => !known.has(n))
   if (invented.length) throw new NoticeError(`The draft said ${invented.join(', ')}, which is not in the documents, so it is not shown. Please try again.`)
   return { title, body, source: [...new Set(used.map((p) => p.title))].join('; ') }
 }

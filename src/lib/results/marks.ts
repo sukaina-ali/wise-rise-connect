@@ -1,4 +1,5 @@
 import type { Ask } from '../calls/safety'
+import { numbersIn } from '../numbers.ts'
 
 export const SUBJECTS = ['English', 'Maths', 'Science', 'Urdu'] as const
 export const TERM = 'Mid-term 2026', LAST_TERM = 'Annual 2026'
@@ -35,7 +36,6 @@ const DOWN = /\b(dropped|fell|fallen|declined|decreased|slipped|went down|down f
 const UNKIND = /\b(lazy|stupid|dull|careless|useless|hopeless|terrible|bad student|failure|worst|disappoint\w*)\b/i
 const HE_SHE = /\b(he|she|him|her|hers|his|himself|herself|son|daughter|boy|girl)\b/i
 const MAX_WORDS = 45
-const numbers = (text: string) => (text.match(/\d+/g) ?? []).map(Number)
 
 function basics(text: string, marks: { before: number | null; now: number | null }[]) {
   const words = text.split(/\s+/).filter(Boolean).length, reasons: string[] = []
@@ -44,7 +44,7 @@ function basics(text: string, marks: { before: number | null; now: number | null
   if (UNKIND.test(text)) reasons.push('It uses an unkind word.')
   if (HE_SHE.test(text)) reasons.push('It guesses he or she. Use the child’s name or “your child”.')
   const known = new Set(marks.flatMap(({ before, now }) => [before, now, Math.abs(change(before, now) ?? now ?? 0)]))
-  const invented = numbers(text).filter((n) => !known.has(n))
+  const invented = numbersIn(text).filter((n) => !known.has(n))
   if (invented.length) reasons.push(`It says ${invented.join(', ')}, which is not one of this child’s marks.`)
   return reasons
 }

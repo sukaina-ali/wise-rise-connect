@@ -4,15 +4,32 @@ import { revalidatePath } from 'next/cache'
 import { GeminiError } from '@/lib/ai/gemini'
 import { requireRole } from '@/lib/auth'
 import { CallError, generateCall } from '@/lib/calls/service'
+import { dayInKarachi } from '@/lib/dates'
+import { overdueAccounts } from '@/lib/finance/accounts'
 import { serviceClient } from '@/lib/supabase/admin'
+
+/** A fee draft names an amount, so it may only go out while that is still what the records say. */
+async function feeChanged(school: string, id: string) {
+  const { data: a, error } = await serviceClient().from('approvals').select('status,subject_type,subject_id,payload').eq('id', id).eq('school_id', school).maybeSingle()
+  if (error) throw new Error(`Could not read the draft: ${error.code}`)
+  if (a?.status !== 'pending' || a.subject_type !== 'fee_account') return false
+  const [account] = await overdueAccounts(school, dayInKarachi(new Date()), a.subject_id)
+  return !account || account.balance !== a.payload.balance
+}
 
 export async function decide(id: string, decision: 'approved' | 'rejected'): Promise<{ error?: string }> {
   const admin = await requireRole('admin')
   if (decision !== 'approved' && decision !== 'rejected') return { error: 'Choose Approve or Reject.' }
+  try {
+    if (decision === 'approved' && await feeChanged(admin.school_id, id)) return { error: 'Not approved: what this family owes has changed since this was drafted. Reject this draft, then make a new one in Finance if it is still needed.' }
+  } catch (problem) {
+    console.error('[approvals] balance not checked:', (problem as Error).message)
+    return { error: 'The balance could not be checked, so nothing was approved. Please try again.' }
+  }
   const { data, error } = await serviceClient().rpc('decide_approval', { p_school: admin.school_id, p_actor: admin.id, p_id: id, p_decision: decision })
   if (error) {
     // A cover is checked once more here. The database says why it can't go ahead.
-    if (error.message.startsWith('Not approved: ')) return { error: `${error.message} Reject this draft, then choose someone else.` }
+    if (error.message.startsWith('Not approved: ')) return { error: `${error.message} Reject this draft, then ${error.message.includes('payment') ? 'make a new one in Finance if it is still needed' : 'choose someone else'}.` }
     console.error('[approvals] decision failed:', error.code)
     return { error: 'That did not save. Nothing was changed. Please try again.' }
   }

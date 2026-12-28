@@ -7,8 +7,8 @@ export type MeetingItem = { id: string; parent: string; child: string; with: str
 
 /** The requests this person may answer: a teacher's own, or the whole school's for the office. The database decides which rows they see. */
 export async function meetingRequests({ waitingOnly }: { waitingOnly: boolean }): Promise<MeetingItem[]> {
-  const mine = (await userClient()).from('meetings').select('id').order('starts_at').limit(100)
-  const { data, error } = await (waitingOnly ? mine.eq('status', 'requested').gt('starts_at', new Date().toISOString()) : mine)
+  const mine = (await userClient()).from('meetings').select('id')
+  const { data, error } = await (waitingOnly ? mine.eq('status', 'requested').gt('starts_at', new Date().toISOString()).order('starts_at') : mine.order('starts_at', { ascending: false })).limit(100)
   if (error) throw new Error('Could not read the meetings')
   if (!data.length) return []
   // A teacher can't read guardians, so the names for exactly these rows are read here.
