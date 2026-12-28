@@ -52,7 +52,7 @@ test('approving is recorded, unless it is too late in the day to call', async ()
 test('nobody can write a call for an opted-out guardian, or a fee call when nothing is overdue', async () => {
   await office.goto('/admin/calls')
   await office.getByLabel('Class').selectOption('5')
-  await office.getByLabel('Section').selectOption('B')
+  await office.getByLabel('Section', { exact: true }).selectOption('B')
   await office.getByRole('button', { name: /Ayesha Malik/ }).click()
   await office.getByRole('button', { name: 'Sports day' }).click()
   await expect(office.getByText(/opted out/i)).toBeVisible()

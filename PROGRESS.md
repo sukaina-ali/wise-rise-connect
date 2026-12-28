@@ -2,13 +2,9 @@
 
 ## Now
 
-Part B, phase 3 (AI call scripts, checks, approval). Live site: https://wise-rise-connect.vercel.app.
-Plan: `src/lib/ai/{models,gemini}.ts` (one place for model names; 20-second limit, one retry);
-`src/lib/calls/{script,rules,safety}.ts` (prompt and facts, rules in code, second tone check); migration 0006 (daily
-Gemini limit, save and approve a script as database functions); the page /admin/calls; "Phone the parent instead" on
-Finance. Approving records the approval; ringing the parent comes in phase 4.
+Part B, phase 3 is built and passes on the laptop. Next: check it on the live site, then plan phase 4 (voice, in-app
+calls, live dashboard). Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e`.
-Next: failing tests, then code.
 
 ## Phases
 
@@ -31,7 +27,9 @@ browser tests pass; the browser tests also pass on the live site. Screens compar
 Phase 2, finance, approvals, audit log, parent fee card: done. 75 unit tests, 21 database tests and 16 browser tests
 pass; the browser tests also pass on the live site (commit 23d4026). Screens compared with the design at 1440 and 380 px
 
-Phase 3: started
+Phase 3, AI call scripts, checks, approval: built. 102 unit tests, 30 database tests and 22 browser tests pass on the
+laptop, with the real Gemini. 12 of 12 scripts (six reasons, two languages) passed both checks, and the tone check
+judged 5 of 5 trial scripts correctly. The page compared with design 05 at 1440 and 380 px
 
 Phases 4 to 7, 7B, and 8 to 11: not started
 
@@ -78,6 +76,9 @@ Phases 4 to 7, 7B, and 8 to 11: not started
 - If a new script breaks a rule, the app asks Gemini for one corrected version before showing it as blocked.
 - Result Day, the parent-teacher meeting and Sports Day fall on fixed weekdays of next month, worked out in code.
 - A fee call can only be written for a student whose records show an overdue month.
+- One phase 3 browser test was corrected, not loosened: it looked for the label "Section", which also matches
+  "Search this section", so no page could pass it. It now asks for the exact label.
+- `scripts/serve.sh` lifts the 9 am to 9 pm rule for local browser tests. The rule has its own tests with a fake clock.
 
 ## Problems
 

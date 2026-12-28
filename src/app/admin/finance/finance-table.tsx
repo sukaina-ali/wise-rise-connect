@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState, useState, useTransition } from 'react'
 import { Chip, type Tone } from '@/components/chip'
 import type { Account } from '@/lib/finance/accounts'
@@ -76,7 +77,9 @@ function DraftCard({ account: a, waiting }: { account: Account; waiting: boolean
       <p className="small"><b>Why this priority:</b> {a.why}</p>
       <p className="draft draft-large" dir="auto">{a.draft.text}</p>
       {result && !result.ok && <p className="notice notice-red" role="alert">{result.error}</p>}
-      <div><button type="button" className="btn btn-primary" disabled={pending || sent} onClick={() => start(async () => setResult(await sendDraft(a.id)))}>{sent ? 'In approval queue' : pending ? 'Sending…' : label}</button></div>
+      <div className="button-row"><button type="button" className="btn btn-primary" disabled={pending || sent} onClick={() => start(async () => setResult(await sendDraft(a.id)))}>{sent ? 'In approval queue' : pending ? 'Sending…' : label}</button>
+        {a.level !== 'Escalate' && <Link className="btn btn-secondary" href={`/admin/calls?student=${a.id}&reason=fee`}>Phone the parent instead</Link>}
+      </div>
     </section>
   )
 }
