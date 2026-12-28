@@ -2,8 +2,8 @@
 
 ## Now
 
-Part A (setup), step 4: waiting for the owner to create an empty private GitHub repo and send its link.
-Next: `git remote add origin <link>`, push `main`, then Supabase, then Vercel.
+Part A (setup), step 4: GitHub is connected (private repo `sukaina-ali/wise-rise-connect`).
+Next: create the Supabase project, then the Gemini key, then Vercel.
 
 ## Phases
 
@@ -11,7 +11,8 @@ Part A
 - Step 1, read the docs and click through the prototype: done (all admin, teacher and parent screens)
 - Step 2, check the laptop: done. Node 24.22.1, npm 11.19.1, Git 2.56, Python 3.14.8
 - Step 3, Git, .gitignore, .env.example, PROGRESS.md: done
-- Steps 4 to 8: not started
+- Step 4: GitHub done. Supabase, Gemini and Vercel not started
+- Steps 5 to 8: not started
 
 Phases 0 to 7, 7B, and 8 to 11: not started
 
@@ -31,7 +32,7 @@ Phases 0 to 7, 7B, and 8 to 11: not started
   in the official docs). Check the project's real limit at the Gemini step. Audio reuse matters.
 - Not yet confirmed: whether Gemini's voice model officially supports Urdu.
 - Vercel's free plan deploys a private repo only if the commit author is the Vercel account's owner. The
-  Git email on this laptop is not the email of the owner's Claude account, so it must be checked on GitHub.
+  Git email on this laptop matches the verified email on GitHub, so this should work. Confirm at first deploy.
 
 ## For me to check
 
