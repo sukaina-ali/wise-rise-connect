@@ -48,6 +48,15 @@ describe('a live call', () => {
     expect(row).toMatchObject({ kind: 'live', status: 'completed', started_by: 'school', staff_id: staff[0], script: null, audio_path: null })
     expect(row.connected_at && row.ended_at).toBeTruthy()
   })
+  it('writes the same talking time in the log as on the screen', async () => {
+    const g = await guardian(), { id } = await start(g, 'school', staff[0])
+    await parentAnswers(id!, g)
+    await must(server.from('calls').update({ connected_at: new Date(Date.now() - 65_800).toISOString() }).eq('id', id).select('id'))
+    await step(id!, 'end', { p_guardian: g })
+    const [line] = await must(server.from('audit_log').select('text').eq('school_id', school).eq('department', 'Live calls').order('created_at', { ascending: false }).limit(1))
+    const { connected_at, ended_at } = await call(id!), seconds = Math.floor((Date.parse(ended_at) - Date.parse(connected_at)) / 1000)
+    expect(line.text).toContain(`talked for 1:${String(seconds - 60).padStart(2, '0')}`)
+  })
   it('allows one call at a time, for the parent and for the admin', async () => {
     const [a, b] = [await guardian(), await guardian()]
     const { id } = await start(a, 'school', staff[0])
