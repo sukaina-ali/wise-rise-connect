@@ -26,3 +26,6 @@ supabase/.temp/
 *.log
 .DS_Store
 Thumbs.db
+
+# local listening tests
+voice-samples/

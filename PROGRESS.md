@@ -4,8 +4,8 @@
 
 Part A (setup), step 4: GitHub is connected (private repo `sukaina-ali/wise-rise-connect`).
 Supabase is finished: publishable key, secret key and database connection all tested and working.
-The owner has a paid Gemini key. BUILD.md says not to spend money: waiting for a yes and a budget first.
-Waiting for the owner to put GEMINI_API_KEY and EVAL_TOKEN in `.env.local`. Next: test them, then Vercel.
+Gemini key tested and working; EVAL_TOKEN is filled. The owner approved up to about $5 of testing on the paid key.
+Waiting for the owner to judge `voice-samples/urdu-fee-reminder.wav` (local only, not in Git). Next: Vercel.
 
 ## Phases
 
@@ -13,7 +13,7 @@ Part A
 - Step 1, read the docs and click through the prototype: done (all admin, teacher and parent screens)
 - Step 2, check the laptop: done. Node 24.22.1, npm 11.19.1, Git 2.56, Python 3.14.8
 - Step 3, Git, .gitignore, .env.example, PROGRESS.md: done
-- Step 4: GitHub and Supabase done. Gemini and Vercel not started
+- Step 4: GitHub, Supabase and the Gemini key done. Vercel not started
 - Steps 5 to 8: not started
 
 Phases 0 to 7, 7B, and 8 to 11: not started
@@ -28,6 +28,8 @@ Phases 0 to 7, 7B, and 8 to 11: not started
   They go in the same two variables named in SPEC.md.
 - The Supabase project is in Sydney (ap-southeast-2), not Mumbai. Run the Vercel functions in Sydney (`syd1`) so
   they sit next to the database.
+- Voice model tested: `gemini-3.8-flash-tts`, voice Sulafat. It returns a finished WAV (24 kHz), so no header is
+  added. One 22.6-second call used 560 audio tokens, about $0.005, and took 7.9 seconds to make.
 
 ## Problems
 
@@ -38,6 +40,8 @@ Phases 0 to 7, 7B, and 8 to 11: not started
   sample for the owner to judge before phase 3. Fallback to look at: the Live API, which lists Urdu.
 - Vercel's free plan deploys a private repo only if the commit author is the Vercel account's owner. The
   Git email on this laptop matches the verified email on GitHub, so this should work. Confirm at first deploy.
+- Google's voice language list has no Urdu. In the test, a transcription matched the script except for the school
+  name in "Wise and Rise", heard as "Vision Rise". Try other spellings of the name in phase 4.
 
 ## For me to check
 
