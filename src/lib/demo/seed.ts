@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { addDays, addMonths, latestDueMonth } from '../dates.ts'
+import { addDays, addMonths, latestDueMonth, shortDay } from '../dates.ts'
 import { feeMessage } from '../finance/messages.ts'
 import { DEMO_SCHOOL_ID } from './accounts.ts'
 
@@ -155,5 +155,14 @@ export function buildDemoData({ today, ids }: { today: string; ids: { admin: str
     class: where === '-' ? null : where[0], section: where === '-' ? null : where[1], subject: where === '-' ? null : subject,
   }))))
   const teacher_absences = [{ id: demoId('absence', 'amna'), school_id: DEMO_SCHOOL_ID, teacher_id: demoId('teacher', 'Ms. Amna Javed'), day: today, period: null as number | null }]
-  return { teachers, timetable_slots, teacher_absences, families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
+  // The next Saturday, for the booked campus visit.
+  const saturday = Array.from({ length: 7 }, (_, i) => addDays(today, i + 1)).find((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 6)!
+  const enquiries = ([
+    ['Mrs. Sana Khalid', 'Ayan', '3', 'Asked about admission test dates', 'new'], ['Mr. Adeel Hussain', 'Fatima', '6', 'Moving from Lahore in January', 'contacted'],
+    ['Mrs. Rabia Anwar', 'Hadi', '4', `Campus visit booked for ${shortDay(saturday)}`, 'visit'], ['Mr. Tariq Mehmood', 'Zara', '8', 'Asked about O Level subject choices', 'contacted'],
+  ] as const).map(([guardian_name, child_name, cls, note, status], i) => ({
+    id: demoId('enquiry', child_name), school_id: DEMO_SCHOOL_ID, guardian_name, phone_e164: `+92399700000${i + 1}`, child_name, class: cls, note, status, created_at: `${addDays(today, -1 - i * 2)}T10:20:00+05:00`,
+  }))
+  const tasks = [{ id: demoId('task', 'Zara'), school_id: DEMO_SCHOOL_ID, enquiry_id: demoId('enquiry', 'Zara'), due_on: today, created_by: ids.admin }]
+  return { teachers, timetable_slots, teacher_absences, enquiries, tasks, families, guardians, students, fees, payments, payment_claims, messages, calls, audit_log }
 }

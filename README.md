@@ -20,6 +20,7 @@ A private school office in Pakistan spends hours each month on the same work: fi
 6. Parents ask questions in the app. Answers come only from the school's own documents, with the source shown. Unknown or sensitive questions go to a person.
 7. The class teacher takes attendance. Each absent child gives the office one call to approve.
 8. When a teacher is away, the app reads the timetable and shows who is free, with the reason. A person approves the cover.
+9. The office records admission enquiries. AI drafts a follow-up from the admissions document, and never promises a place.
 
 Four rules hold everywhere:
 
@@ -84,7 +85,7 @@ flowchart LR
 
 - **Next.js and TypeScript on Vercel.** The browser never writes to the database. Every change goes through server code.
 - **Supabase.** Parents can read only their own family's rows. The database itself enforces this.
-- **Gemini.** It gets a name, a class and a reason. It never gets an amount, marks or a phone number.
+- **Gemini.** For a call it gets a name, a class and a reason. For an admission follow-up it also gets the office's short note. It never gets a balance or a phone number.
 - **The assistant** can reach only the document search. It has no access to fees, students or guardians.
 
 ## Run it yourself
@@ -157,6 +158,6 @@ Ringing in the app and live calls cost nothing. The same words are never recorde
 
 ## Roadmap
 
-Next: admissions, then results and meetings.
+Next: marks, results, meetings and notices.
 
 Not planned for this version: payroll, exam scheduling, timetable building, online payment, calls over the telephone network, parents speaking back to the AI, sending WhatsApp or email automatically, creating Google Meet links, and more than one school.

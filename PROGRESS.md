@@ -2,9 +2,8 @@
 
 ## Now
 
-Part B. Phases 7B, 8 and 9 are built and pass on the laptop. They are live (commit 17adaff).
-Next: run every browser test on the live site, then finish phase 10 (its plan, tests and
-src/lib/admissions/follow-up.ts exist; the database part and the page do not).
+Part B. Phases 0 to 10 are built and pass on the laptop. Next: check phase 10 on the live site, then finish phase 11 (its plan, its
+unit tests and the rules in src/lib/results, src/lib/meetings and src/lib/notices exist; the database part and the screens do not).
 Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
 Each person may make 80 AI requests a day. One full browser run uses about 15 for the admin and 15 for the parent.
@@ -48,11 +47,18 @@ Phase 8, teacher login, attendance, absence calls: built. Screens compared with 
 
 Phase 9, absence and substitutes: built. Screen compared with design 18
 
-After phases 8 and 9, on the laptop: 161 unit tests and 85 database tests pass. The browser tests were run in two parts, not in
+After phases 8 and 9, on the laptop: 147 unit tests and 85 database tests pass. The browser tests were run in two parts, not in
 one go. 46 passed in the first; the rest passed in the second, except the one families test under Problems and the phone-size
 test after it, which is skipped because of it
 
-Phases 10 and 11: not finished
+Live site, phases 7B to 9 (29 December, commit 990c202): 57 browser tests passed. Two failed: the families test under Problems,
+and the last step, which reloads the demo records. That step ran the laptop's files, which already had phase 10's demo records while
+the database did not. The step works again since phase 10's database part was applied
+
+Phase 10, admissions: built. 161 unit tests for phases 1 to 10 and 90 database tests pass. The 4 new browser tests pass with the real
+Gemini, and so do the login, finance, cover, attendance and reset ones. Screen compared with design 19. Not yet run on the live site
+
+Phase 11: not finished
 
 Phase 5, school assistant, documents, escalated questions: built. 126 unit tests, 48 database tests and 34 browser tests pass
 on the laptop, using the real Gemini. Screens compared with designs 04 and 10
@@ -146,6 +152,21 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 5. Design 19, plus a small status choice in the open enquiry, because the design has no way to change a status.
 6. Dashboard card "New enquiries".
 
+### Phase 11 plan: marks, comments, results, meetings, notices
+
+1. Marks: the teacher types marks or loads a CSV for a class they teach, checks them, then saves. The change since last term is
+   worked out in code (design 16).
+2. Comments: Gemini drafts one for each child from that child's marks. Code refuses a number that isn't theirs, and "improved" or
+   "dropped" when the marks say otherwise. The teacher edits, then sends the set to Approvals. Parents see comments only after
+   approval. While a set waits or is published, marks and comments are locked; the teacher can take a published set back to
+   correct it.
+3. Results tab (design 11): marks, a short AI summary from that child's marks only, checked the same way and kept until the marks
+   change, and the teacher's comment.
+4. Meetings (designs 12 and 17): a parent asks for a slot after school on a school day. The database allows one request for a slot.
+   The teacher or the office approves or declines. An online meeting needs a link.
+5. Notices: on Parent communication the office gives a topic, Gemini drafts from the approved documents, then Approvals. An
+   approved notice shows on the parent's Home, for the whole school or for one class.
+
 ## Decisions
 
 - Added `SUPABASE_DB_URL` to the variables in SPEC.md. It is needed to apply migrations from the laptop.
@@ -228,6 +249,12 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
   the page. Without this, "with no admin online" failed in one full run. The test itself was not changed.
 - Absence and substitutes also has a short "Away today" list, so the dashboard card leads to the lesson that needs cover.
 - Phase 9's tests were written before its code but were not committed separately while failing.
+- Admissions: the open enquiry has a small status choice, because the design has no way to change a status. Choosing a status
+  finishes the follow-up task. "Follow-up due" appears by itself on the day a task is due, 2 days after it was created.
+- Admissions: approving a follow-up makes a new enquiry Contacted. A booked visit keeps its status.
+- Admissions: code, not Gemini, writes the greeting, the signature and the sentence that a place can't be promised.
+- One new phase 11 unit test compared "22 Dec 2026" with "22 December 2026", which could never match. It was corrected before it was
+  committed. It now compares the full date.
 - Suggestion, not built: a way to remove a teacher absence that was recorded by mistake.
 
 ## Problems
@@ -242,6 +269,8 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - A live call may not connect when both people are on mobile data, because that needs a paid relay server. The app says so
   after 20 seconds, logs the call as failed and suggests Wi-Fi.
 - Once, with three jobs running on the laptop, the parent's sign-in hung for a minute. Five repeats were fine (1.4 seconds).
+- The laptop's connection to Supabase dropped for a moment twice on 29 December. Each time three database tests hung for 20 seconds.
+  The next runs passed, 90 of 90 twice, with no slow request out of 722. The cause is not proven.
 - Urdu text inside many PDFs comes out backwards. The app refuses such a PDF and asks the admin to paste the words.
 - The laptop's C: drive has only about 3 GB free.
 - Settled: the owner approved the Urdu voice, the Gemini key is a paid one, and the school's name was heard correctly in

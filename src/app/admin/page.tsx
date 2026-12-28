@@ -21,15 +21,16 @@ export default async function DashboardPage() {
   const admin = await requireRole('admin')
   const supabase = await userClient()
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString()
-  const [accounts, waiting, { data: activity, error }, everyCall, day] = await Promise.all([
+  const [accounts, waiting, { data: activity, error }, everyCall, day, enquiries] = await Promise.all([
     overdueAccounts(admin.school_id, dayInKarachi(new Date())),
     supabase.from('approvals').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('audit_log').select('id,text,created_at').order('created_at', { ascending: false }).limit(5),
     fetchAll<Call>((from, to) => supabase.from('calls').select('id,kind,reason,status,error,ringing_at,answered_at,keypress,created_at,guardians(id,name,profile_id),students(name,class,section)')
       .neq('status', 'draft').gte('created_at', monthAgo).order('created_at', { ascending: false }).order('id').range(from, to).overrideTypes<Call[], { merge: false }>()),
     schoolDay(dayInKarachi(new Date())),
+    supabase.from('enquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ])
-  if (error || waiting.error) throw new Error('Could not read the dashboard')
+  if (error || waiting.error || enquiries.error) throw new Error('Could not read the dashboard')
   // The results are about automated calls. The callback list also holds parents who asked in the app.
   const calls = everyCall.filter((c) => c.kind === 'ai')
   const now = Date.now(), stats = callStats(calls, now)
@@ -40,6 +41,7 @@ export default async function DashboardPage() {
     { href: '/admin/finance', label: 'Overdue fee accounts', value: accounts.length, note: `${pkr(accounts.reduce((n, a) => n + a.balance, 0))} outstanding`, tone: 'red' },
     { href: '/admin/approvals', label: 'Pending approvals', value: waiting.count ?? 0, note: 'Drafts waiting for you', tone: 'amber' },
     { href: '/admin/absence', label: 'Absences needing cover', value: needCover.length, note: day.proposals.some((p) => p.status === 'proposed') ? 'Cover proposed, awaiting approval' : 'Record one in Absence', tone: 'teal' },
+    { href: '/admin/admissions', label: 'New enquiries', value: enquiries.count ?? 0, note: 'Admissions', tone: 'teal' },
   ]
   return (
     <>
@@ -59,7 +61,7 @@ export default async function DashboardPage() {
             availability always come from records, not the AI. Anything that leaves the school goes to <b>Approvals</b> first,
             and every AI call is approved before it rings.
           </p>
-          <div className="chip-row"><Chip tone="teal">Finance</Chip><Chip tone="teal">Parent communication</Chip><Chip tone="teal">AI calls</Chip><Chip tone="teal">Absence and substitutes</Chip></div>
+          <div className="chip-row"><Chip tone="teal">Finance</Chip><Chip tone="teal">Parent communication</Chip><Chip tone="teal">AI calls</Chip><Chip tone="teal">Absence and substitutes</Chip><Chip tone="teal">Admissions</Chip></div>
         </section>
         <section className="card split-420">
           <h2 className="label">Recent activity</h2>

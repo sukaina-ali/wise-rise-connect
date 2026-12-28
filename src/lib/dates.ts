@@ -23,6 +23,8 @@ export function formatDay(day: string) {
   return dayText.format(new Date(`${day}T00:00:00Z`)).replace(',', '')
 }
 
+/** Mon 4 Jan */
+export const shortDay = (day: string) => formatDay(day).replace(/ \d{4}$/, '')
 /** Thursday 17 December */
 export const longDay = (day: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${day}T00:00:00Z`)).replace(',', '')
 
