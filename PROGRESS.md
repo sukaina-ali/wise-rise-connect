@@ -2,8 +2,11 @@
 
 ## Now
 
-Part A (setup), step 7: asking the owner the open SPEC.md questions. GitHub, Supabase, Gemini and Vercel all work.
-Live site: https://wise-rise-connect.vercel.app. Next: record the answers, say setup is finished, start phase 0.
+Part B, phase 0 (ring test). Live site: https://wise-rise-connect.vercel.app.
+Plan: an office page and a phone page joined by Supabase Realtime. The phone taps "Turn on calls" once, the office
+sees it online and rings it, the phone accepts or declines, and 30 seconds without an answer becomes "No answer".
+Unit tests for the timing rules, then a two-window browser test. Next: write the tests, see them fail, commit.
+The test pages are removed in phase 4, when real calls replace them.
 
 ## Phases
 
@@ -15,7 +18,7 @@ Part A
 - Step 5, settings: done. On the live site the database, secret key and Gemini key answer, and
   `SUPABASE_DB_URL` is absent
 - Step 6, whole path: done. Migration 0002 and commit 4d3bf06 were live 25 seconds after the push
-- Step 7: in progress. Step 8: not started
+- Steps 7 and 8: done. The owner has left and Part B has started
 
 Phases 0 to 7, 7B, and 8 to 11: not started
 
@@ -40,6 +43,10 @@ Phases 0 to 7, 7B, and 8 to 11: not started
 - The "Tomorrow" card on the parent's Home is left out. SPEC.md has no data for it.
 - Teachers can sign in from phase 1 and see a short notice until phase 8 builds their screens.
 - The login screen keeps the three role cards. Choosing one fills in that demo email.
+- Owner's answer: build everything in the planned order, as soon as possible.
+- Owner's answer: the admin gets a "Reset demo data" button, with a confirmation. This is an addition to SPEC.md.
+- Owner's answer: parents can create an account on a join page with their family code. Also an addition. Because
+  strangers can then sign up, Gemini also needs one daily limit for the whole app, not only per user.
 
 ## Problems
 
