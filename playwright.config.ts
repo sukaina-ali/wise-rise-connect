@@ -35,8 +35,10 @@ export default defineConfig({
     // Replaces every record, so it runs after the ones above.
     { name: 'reset', testMatch: /reset\.spec/, dependencies: ['ringing', 'finance', 'calls', 'assistant', 'joining', 'live-laptop', 'attendance'] },
     { name: 'evals', testMatch: /evals\.spec/, dependencies: ['reset'] },
+    // Changes many records, so it runs after the tests that count them.
+    { name: 'review', testMatch: /review\.spec/, dependencies: ['online'] },
     // One test here has a line that can't pass yet (see PROGRESS.md), so nothing waits for it.
-    { name: 'families', testMatch: /families\.spec/, dependencies: ['online'] },
+    { name: 'families', testMatch: /families\.spec/, dependencies: ['review'] },
   ],
   webServer: process.env.BASE_URL
     ? undefined
