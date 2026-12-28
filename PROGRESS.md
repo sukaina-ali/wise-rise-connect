@@ -48,10 +48,10 @@ Phase 8, teacher login, attendance, absence calls: built. Screens compared with 
 Phase 9, absence and substitutes: built. Screen compared with design 18
 
 After phases 8 and 9, on the laptop: 147 unit tests and 85 database tests pass. The browser tests were run in two parts, not in
-one go. 46 passed in the first; the rest passed in the second, except the one families test under Problems and the phone-size
+one go. 46 passed in the first; the rest passed in the second, except the one families test (since corrected) and the phone-size
 test after it, which is skipped because of it
 
-Live site, phases 7B to 9 (29 December, commit 990c202): 57 browser tests passed. Two failed: the families test under Problems,
+Live site, phases 7B to 9 (29 December, commit 990c202): 57 browser tests passed. Two failed: the families test (since corrected),
 and the last step, which reloads the demo records. That step ran the laptop's files, which already had phase 10's demo records while
 the database did not. The step works again since phase 10's database part was applied
 
@@ -63,7 +63,7 @@ the owner can switch off. Full run on the live site (commit 4242f71): 76 browser
 because of a badly written line in it. With the owner's yes that line was corrected, and all 4 families tests now pass on the live site. 191 unit tests and 106 database tests pass.
 
 Phase 11, marks, comments, results, meetings, notices: built. In one full run on the laptop, 179 unit tests, 98 database tests and 69 browser
-tests pass with the real Gemini. The families test under Problems fails, and the one after it is skipped. Screens compared with
+tests pass with the real Gemini. The families test failed then (since corrected), and the one after it was skipped. Screens compared with
 designs 09, 11, 12, 14, 16 and 17. 20 sample comments and summaries were read by the builder: every number and direction was right.
 Its 7 browser tests also pass on the live site (commit 6a71f33)
 
