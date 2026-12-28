@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { CallButton } from '@/components/call-button'
 import { newCode } from './actions'
 
-export type RosterRow = { id: string; name: string; roll: string; class: string; section: string; familyId: string; family: string; children: number; code: string; guardians: { name: string; phone: string; joined: boolean }[] }
+export type RosterRow = { id: string; name: string; roll: string; class: string; section: string; familyId: string; family: string; children: number; code: string; guardians: { id: string; name: string; phone: string; joined: boolean }[] }
 
 export function Roster({ rows }: { rows: RosterRow[] }) {
   const [cls, setCls] = useState('5'), [section, setSection] = useState('B')
@@ -45,7 +46,12 @@ export function Roster({ rows }: { rows: RosterRow[] }) {
                         <button type="button" className="btn btn-primary btn-row" disabled={pending} onClick={() => replace(r.familyId)}>{pending ? 'Replacing…' : 'Yes, replace it'}</button>
                         <button type="button" className="btn-link" disabled={pending} onClick={() => setAsking('')}>Cancel</button>
                       </div>
-                    ) : <button type="button" className="btn btn-secondary btn-row" disabled={pending} onClick={() => setAsking(r.id)}>New code</button>}
+                    ) : (
+                      <div className="row-actions">
+                        <button type="button" className="btn btn-secondary btn-row" disabled={pending} onClick={() => setAsking(r.id)}>New code</button>
+                        {r.guardians.filter((g) => g.joined).map((g) => <CallButton key={g.id} guardian={g.id} name={g.name} />)}
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

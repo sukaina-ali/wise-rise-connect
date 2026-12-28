@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { RING_MS } from '@/lib/calls/status'
 import { browserClient } from '@/lib/supabase/browser'
+import { OFFICE_CALL } from './live-call'
 
 /** Refreshes the office pages the moment a call or a record changes. */
 export function LiveOffice({ schoolId }: { schoolId: string }) {
@@ -15,6 +16,7 @@ export function LiveOffice({ schoolId }: { schoolId: string }) {
     const channel = supabase.channel(`school:${schoolId}`, { config: { private: true } })
     channel.on('broadcast', { event: 'change' }, refresh).on('broadcast', { event: 'call' }, ({ payload }) => {
       refresh()
+      if (payload.kind === 'live') window.dispatchEvent(new CustomEvent(OFFICE_CALL, { detail: payload }))
       // Nobody tells us when a ring runs out, so look again just after its 30 seconds.
       if (payload.status === 'ringing') timers.add(setTimeout(refresh, RING_MS + 500))
     })

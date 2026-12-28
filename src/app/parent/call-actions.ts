@@ -21,12 +21,12 @@ async function step(name: 'answer_call' | 'decline_call' | 'end_call', id: strin
 }
 
 /** The call ringing for this parent now, and how long it still rings. */
-export async function ringingCall(): Promise<{ id: string; ringsFor: number } | null> {
-  const { data, error } = await serviceClient().from('calls').select('id,ringing_at').eq('guardian_id', await myGuardian()).eq('kind', 'ai').eq('status', 'ringing')
+export async function ringingCall(): Promise<{ id: string; ringsFor: number; live: boolean } | null> {
+  const { data, error } = await serviceClient().from('calls').select('id,ringing_at,kind').eq('guardian_id', await myGuardian()).or('kind.eq.ai,started_by.eq.school').eq('status', 'ringing')
     .order('ringing_at', { ascending: false }).limit(1).maybeSingle()
   if (error) throw new Error('[call] could not look for a call')
   const ringsFor = data ? RING_MS - (Date.now() - Date.parse(data.ringing_at)) : 0
-  return data && ringsFor > 0 ? { id: data.id, ringsFor } : null
+  return data && ringsFor > 0 ? { id: data.id, ringsFor, live: data.kind === 'live' } : null
 }
 
 /** Null when it is too late, or the call was already answered on another page. */

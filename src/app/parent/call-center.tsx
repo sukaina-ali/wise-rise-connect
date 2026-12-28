@@ -4,6 +4,8 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IncomingCall } from '@/components/incoming-call'
+import { LIVE_ENDED, LIVE_START, useLiveCall } from '@/components/live-call'
+import { liveStep } from '@/lib/calls/live-actions'
 import type { Reason } from '@/lib/calls/script'
 import { playMessage, startRingtone, unlockSound } from '@/lib/calls/sound'
 import { keyLabel } from '@/lib/calls/status'
@@ -17,7 +19,7 @@ type Answered = { id: string; script: string; reason: Reason; sound: 'loading' |
 export function CallCenter({ guardianId }: { guardianId: string }) {
   const router = useRouter()
   const [line, setLine] = useState<'off' | 'connecting' | 'on' | 'lost'>('off')
-  const [incoming, setIncoming] = useState<{ id: string; ringsFor: number } | null>(null)
+  const [incoming, setIncoming] = useState<{ id: string; ringsFor: number; live: boolean } | null>(null)
   const [call, setCall] = useState<Answered | null>(null)
   const [pressed, setPressed] = useState<Key | null>(null)
   const [note, setNote] = useState('')
@@ -25,6 +27,22 @@ export function CallCenter({ guardianId }: { guardianId: string }) {
   const channel = useRef<RealtimeChannel | null>(null)
   const stopSound = useRef<() => void>(() => {})
   const onCall = useRef(false)
+
+  // Set by the parent's own "Call the school" button, so its message shows beside that button.
+  const mine = useRef(false)
+  const live = useLiveCall('parent', (message) => {
+    onCall.current = false
+    if (mine.current) window.dispatchEvent(new CustomEvent(LIVE_ENDED, { detail: message }))
+    else setNote(message)
+    mine.current = false
+    router.refresh()
+  })
+  const { begin } = live
+  useEffect(() => {
+    const start = (event: Event) => { if (onCall.current) return; onCall.current = true; mine.current = true; void begin((event as CustomEvent).detail.name) }
+    window.addEventListener(LIVE_START, start)
+    return () => window.removeEventListener(LIVE_START, start)
+  }, [begin])
 
   const look = useCallback(async () => {
     if (onCall.current) return
@@ -62,8 +80,8 @@ export function CallCenter({ guardianId }: { guardianId: string }) {
       const mine = supabase.channel(`guardian:${guardianId}`, { config: { private: true } })
       channel.current = mine
       mine.on('broadcast', { event: 'call' }, ({ payload }) => {
-        if (payload.status === 'ringing') void look()
-        else setIncoming((now) => (now?.id === payload.id ? null : now))
+        if (payload.status === 'ringing') { if (payload.by !== 'parent') void look() }
+        else { setIncoming((now) => (now?.id === payload.id ? null : now)); if (payload.kind === 'live') router.refresh() }
       }).subscribe(async (status) => {
         if (channel.current !== mine) return
         if (status === 'SUBSCRIBED') { await mine.track({ on: true }); setLine('on'); void look() }
@@ -76,6 +94,13 @@ export function CallCenter({ guardianId }: { guardianId: string }) {
 
   async function accept() {
     const id = incoming!.id
+    if (incoming!.live) {
+      onCall.current = true
+      const result = await live.accept(id, 'Wise and Rise School')
+      if (result) onCall.current = false
+      if (!result?.stillRinging) setIncoming(null)
+      return setNote(result?.message ?? '')
+    }
     onCall.current = true
     setIncoming(null); setNote(''); setPressed(null)
     setCall({ id, script: '', reason: 'fee', sound: 'loading' })
@@ -95,9 +120,9 @@ export function CallCenter({ guardianId }: { guardianId: string }) {
     }
   }
   async function decline() {
-    const id = incoming!.id
+    const { id, live: person } = incoming!
     setIncoming(null); setNote('You declined the call.')
-    await declineCall(id).catch(() => setNote('We could not tell the school. The call will stop by itself.'))
+    await (person ? liveStep(id, 'decline') : declineCall(id)).catch(() => setNote('We could not tell the school. The call will stop by itself.'))
     router.refresh()
   }
   async function press(key: Key) {
@@ -117,7 +142,8 @@ export function CallCenter({ guardianId }: { guardianId: string }) {
     router.refresh()
   }
 
-  if (incoming) return <IncomingCall onAccept={accept} onDecline={decline} />
+  if (live.screen) return live.screen
+  if (incoming) return <IncomingCall line={incoming.live ? 'A person from the school office' : undefined} note={incoming.live ? note : undefined} onAccept={accept} onDecline={decline} />
   if (call) return (
     <div className="call-screen call-open" role="dialog" aria-modal="true" aria-label="Call from Wise and Rise School">
       <div className="call-name">Wise and Rise School</div>

@@ -2,10 +2,13 @@
 
 ## Now
 
-Part B, phase 6 is built and passes on the laptop, except one badly written test line (see Problems). Next: check it on the
-live site, then phase 7 (evaluations and README). Live site: https://wise-rise-connect.vercel.app.
-To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 2 minutes).
+Part B. Phases 7 (evaluations, README) and 7B (live voice call) are built. The full browser run on the laptop is waiting for
+midnight in Karachi, when the daily AI limit resets. Then: push, run `python evals/run_evals.py` on the live site, put the
+result in README.md, run every browser test on the live site, start phase 8.
+Live site: https://wise-rise-connect.vercel.app.
+To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 4 minutes).
 Each person may make 80 AI requests a day. One full browser run uses about 15 for the admin and 15 for the parent.
+The laptop and the live site share one database, so never run browser tests against both at once.
 
 ## Phases
 
@@ -35,7 +38,12 @@ Phase 4, voice, in-app calls, live dashboard: built. 107 unit tests, 42 database
 laptop. The whole story runs in two windows with the real Gemini script and voice: approve, ring, accept, press 1, and
 the dashboard changes by itself. Screens compared with designs 02, 06, 07, 08, 09 and 13
 
-Phases 5 to 7, 7B, and 8 to 11: not started
+Phase 7, evaluations and README: built. 20 of 20 cases passed on the laptop. The live result is still to come
+
+Phase 7B, live voice call: built. 135 unit tests, 66 database tests, and 8 browser tests with two windows and pretend
+microphones pass on the laptop. Both sides really receive sound. Two real devices on two networks: not tested
+
+Phases 8 to 11: not started
 
 Phase 5, school assistant, documents, escalated questions: built. 126 unit tests, 48 database tests and 34 browser tests pass
 on the laptop, using the real Gemini. Screens compared with designs 04 and 10
@@ -158,6 +166,12 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - If Gemini has not answered after 7 seconds, the app asks a second time and uses whichever answer comes first. On the night
   of 28 December the same small request took between 2 and 13 seconds.
 - Students and families also shows each guardian's name and phone number, so the office can help a parent who can't join.
+- Live call: the parent sees "Someone is in the office now" when an admin has any office page open. All office pages ring,
+  and the first admin to answer gets the call. Any admin's "Decline" ends the ringing for the whole office.
+- Live call: a parent may call the school at any hour an admin is online. Only calls from the school follow 9 am to 9 pm.
+- "Ask for a callback" adds the parent to the callback list, once an hour at most.
+- The "Call results" numbers on the dashboard count automated calls only. Live calls are in the call log.
+- Live calls use Google's free address-finding (STUN) server. It sees internet addresses, never sound or names.
 
 ## Problems
 
@@ -168,6 +182,9 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - The live site refuses calls outside 9 am to 9 pm Karachi time, as it should. Late-night live tests place their test calls
   directly in the database, so writing, approving and ringing with the real voice in one go is not yet proven on the live
   site. It passes on the laptop. Run the live tests again between 9 am and 9 pm.
+- A live call may not connect when both people are on mobile data, because that needs a paid relay server. The app says so
+  after 20 seconds, logs the call as failed and suggests Wi-Fi.
+- Once, with three jobs running on the laptop, the parent's sign-in hung for a minute. Five repeats were fine (1.4 seconds).
 - Urdu text inside many PDFs comes out backwards. The app refuses such a PDF and asks the admin to paste the words.
 - The laptop's C: drive has only about 3 GB free.
 - Settled: the owner approved the Urdu voice, the Gemini key is a paid one, and the school's name was heard correctly in
@@ -180,3 +197,6 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
   "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and
   pressing 1 shows on the laptop's dashboard. A parent can get only 2 automated calls in 7 days.
 - May I correct one line of a test? It is explained in the first point under Problems.
+- Try a live call with two real devices. Sign in as the admin on the laptop and as the parent on the phone. On the phone open
+  Calls and tap "Call the school". Allow the microphone on both and tap Accept on the laptop. Check that you hear each other.
+  Then try once more with the phone on mobile data instead of Wi-Fi.

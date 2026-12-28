@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { LiveOffice } from '@/components/live-office'
+import { OfficeLine } from '@/components/office-line'
 import { StaffShell } from '@/components/staff-shell'
 import { requireRole } from '@/lib/auth'
 import { dayInKarachi, formatDay } from '@/lib/dates'
@@ -21,6 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <StaffShell app="Operations" groups={groups}
       foot={<>{count !== null && <div>{count.toLocaleString('en-US')} students · Classes 3–8</div>}<div>{formatDay(dayInKarachi(new Date()))}</div></>}>
       <LiveOffice schoolId={admin.school_id} />
+      <OfficeLine schoolId={admin.school_id} />
       {children}
     </StaffShell>
   )

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PageHeader } from '@/components/page-header'
+import { CallButton } from '@/components/call-button'
 import { Chip } from '@/components/chip'
 import { DEMO_SCHOOL_ID } from '@/lib/demo/accounts'
 import { requireRole } from '@/lib/auth'
@@ -12,22 +13,24 @@ import { fetchAll } from '@/lib/supabase/fetch-all'
 import { userClient } from '@/lib/supabase/server'
 import { ResetDemo } from './reset-demo'
 
-type Call = CallState & { id: string; reason: Reason; error: string | null; created_at: string; guardians: { name: string }; students: { name: string; class: string; section: string } | null }
+type Call = CallState & { id: string; kind: 'ai' | 'live'; reason: Reason; error: string | null; created_at: string; guardians: { id: string; name: string; profile_id: string | null }; students: { name: string; class: string; section: string } | null }
 
 export default async function DashboardPage() {
   const admin = await requireRole('admin')
   const supabase = await userClient()
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString()
-  const [accounts, waiting, { data: activity, error }, calls] = await Promise.all([
+  const [accounts, waiting, { data: activity, error }, everyCall] = await Promise.all([
     overdueAccounts(admin.school_id, dayInKarachi(new Date())),
     supabase.from('approvals').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('audit_log').select('id,text,created_at').order('created_at', { ascending: false }).limit(5),
-    fetchAll<Call>((from, to) => supabase.from('calls').select('id,reason,status,error,ringing_at,answered_at,keypress,created_at,guardians(name),students(name,class,section)')
-      .eq('kind', 'ai').neq('status', 'draft').gte('created_at', monthAgo).order('created_at', { ascending: false }).order('id').range(from, to).overrideTypes<Call[], { merge: false }>()),
+    fetchAll<Call>((from, to) => supabase.from('calls').select('id,kind,reason,status,error,ringing_at,answered_at,keypress,created_at,guardians(id,name,profile_id),students(name,class,section)')
+      .neq('status', 'draft').gte('created_at', monthAgo).order('created_at', { ascending: false }).order('id').range(from, to).overrideTypes<Call[], { merge: false }>()),
   ])
   if (error || waiting.error) throw new Error('Could not read the dashboard')
+  // The results are about automated calls. The callback list also holds parents who asked in the app.
+  const calls = everyCall.filter((c) => c.kind === 'ai')
   const now = Date.now(), stats = callStats(calls, now)
-  const failed = calls.filter((c) => shownStatus(c, now) === 'failed').slice(0, 3), callbacks = calls.filter((c) => c.keypress === '2')
+  const failed = calls.filter((c) => shownStatus(c, now) === 'failed').slice(0, 3), callbacks = everyCall.filter((c) => c.keypress === '2')
   const who = (c: Call) => c.students ? `${c.students.name}, ${c.students.class}-${c.students.section}` : ''
   const cards = [
     { href: '/admin/finance', label: 'Overdue fee accounts', value: accounts.length, note: `${pkr(accounts.reduce((n, a) => n + a.balance, 0))} outstanding`, tone: 'red' },
@@ -74,7 +77,7 @@ export default async function DashboardPage() {
           <h2 className="label" id="callbacks">Callback list</h2>
           {callbacks.length === 0 && <p className="body-text muted">No parent has asked for a callback.</p>}
           <ul className="activity">
-            {callbacks.map((c) => <li key={c.id}><span><b>{c.guardians.name}</b> · {who(c)} · {REASONS[c.reason].label}</span><time dateTime={c.answered_at!}>{formatWhen(c.answered_at!)}</time></li>)}
+            {callbacks.map((c) => <li key={c.id}><span><b>{c.guardians.name}</b>{c.kind === 'live' ? ' · asked in the app' : ` · ${who(c)} · ${REASONS[c.reason].label}`}</span><span className="callback-side"><time dateTime={c.answered_at ?? c.created_at}>{formatWhen(c.answered_at ?? c.created_at)}</time>{c.guardians.profile_id ? <CallButton guardian={c.guardians.id} name={c.guardians.name} /> : <small>Not in the app</small>}</span></li>)}
           </ul>
         </section>
       </div>
