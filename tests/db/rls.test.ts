@@ -103,7 +103,7 @@ describe('database rules', () => {
     expect((await server.from('guardians').insert({ ...row, phone_e164: '+923999999997' })).error?.message).toContain('at most 2 guardians')
   })
   it('keeps the audit log append only, even for server code', async () => {
-    const [row] = await must(server.from('audit_log').select('id').eq('school_id', DEMO_SCHOOL_ID).limit(1))
+    const [row] = await must(server.from('audit_log').select('id').limit(1))
     expect((await server.from('audit_log').update({ text: 'changed' }).eq('id', row.id)).error?.message).toContain('append only')
     expect((await server.from('audit_log').delete().eq('id', row.id)).error?.message).toContain('append only')
   })

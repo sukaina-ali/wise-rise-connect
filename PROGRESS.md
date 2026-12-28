@@ -2,8 +2,8 @@
 
 ## Now
 
-Part B, phase 4 is built and passes on the laptop. Next: check it on the live site, then plan phase 5 (school assistant,
-documents, escalated questions). Live site: https://wise-rise-connect.vercel.app.
+Part B, phase 4 is live: 27 of 27 browser tests pass on the live site. Phase 5 (school assistant, documents, escalated
+questions): plan and failing tests written. Next: migration 0009, then the code. Live site: https://wise-rise-connect.vercel.app.
 To run the browser tests: `npm run build`, then `bash scripts/serve.sh npm run -s test:e2e` (about 2 minutes).
 
 ## Phases
@@ -35,6 +35,18 @@ laptop. The whole story runs in two windows with the real Gemini script and voic
 the dashboard changes by itself. Screens compared with designs 02, 06, 07, 08, 09 and 13
 
 Phases 5 to 7, 7B, and 8 to 11: not started
+
+### Phase 5 plan: school assistant, documents, escalated questions
+
+1. Database: add a document with its parts in one step, archive it, search only this school's approved parts, save a
+   question, mark a question handled. Each change goes in the audit log, without the parent's words.
+2. Documents: seven made-up ones from SPEC.md. Text and PDF upload. Each is split into short parts and embedded.
+3. Assistant, in this order: is it sensitive (unsure counts as sensitive)? Find the best parts. Answer only from them,
+   naming the document. Code checks that the named document was really one of the parts. Otherwise it goes to the office.
+   The assistant's code can reach only the document search, never fees, students or guardians.
+4. Screens: Parent communication for the admin (design 04) with the escalated questions, and Ask for the parent
+   (design 10). A question that can't be sent stays in the box.
+5. Tests: splitting, answer rules, privacy between schools and parents, and both screens in a browser.
 
 ## Decisions
 
@@ -86,10 +98,16 @@ Phases 5 to 7, 7B, and 8 to 11: not started
 - Only the first key counts in a call. If a parent presses 1 and then wants to opt out, they press 9 on the next call.
 - An answered call whose page was simply closed shows as Completed after 10 minutes.
 - The live connection carries only a call's id and status. Names, words and recordings are always read from the server.
-- One security test now picks its audit row from the demo school, because another test's school could vanish under it.
+- Correction: commit de3d60d changed one line of an older test (tests/db/rls.test.ts, the audit log one) to stop it
+  clashing with other tests. BUILD.md says not to change a test to make it pass, so the original line is back and that
+  file now runs by itself after the other database tests.
 - Suggestion, not built: a "Done" button on the callback list. SPEC.md asks only for the list.
 
 ## Problems
+
+- Not yet proven on the live site: writing a script, approving it and ringing with the real voice in one go. The live test ran
+  after 9 pm, when the app rightly refuses calls, so it placed the call through the database. The full path passes on the
+  laptop. Run the live tests again between 9 am and 9 pm.
 
 - The laptop's C: drive has only 3.7 GB free, and test browsers are still to install.
 - Gemini's free plan reportedly allows only about 10 voice recordings a day (forum reports, not confirmed

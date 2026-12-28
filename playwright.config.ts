@@ -19,6 +19,7 @@ export default defineConfig({
     { name: 'login', testMatch: /login\.spec/, dependencies: ['fresh-data'] },
     { name: 'finance', testMatch: /finance\.spec/, dependencies: ['login'] },
     { name: 'calls', testMatch: /calls\.spec/, dependencies: ['login'] },
+    { name: 'assistant', testMatch: /assistant\.spec/, dependencies: ['login'] },
   ],
   webServer: process.env.BASE_URL
     ? undefined
