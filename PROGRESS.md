@@ -306,7 +306,8 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 
 - Done on 29 December: the owner uploaded the demo video, https://youtu.be/KsGkyZG5Klk. The link is at the top of the README. It answers
   without signing in. Playing it all the way through on YouTube was not checked by Claude.
-- Make the GitHub repo public, or invite the teacher to it, before handing in. It is still private.
+- Done on 29 December: the owner made the GitHub repo public. Checked signed out: the page, the README and a copy of the code all open.
+  No keys were found in the repo or its history.
 - Ring your real phone, between 9 am and 9 pm. On the phone, open the live site, sign in as the parent and tap "Turn on
   calls". On the laptop, sign in as the admin, open AI calls, choose Ali Raza (Class 5, Section B) and Fee reminder, tap
   "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and
