@@ -283,6 +283,8 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 - tests/e2e/families.spec.ts, line 60, was corrected with the owner's yes. It looked for the only "alert" on the page, but Next.js always
   adds a hidden one. It still checks that the old code is refused with the same words.
 - Suggestion, not built: a way to remove a teacher absence that was recorded by mistake.
+- 29 December: the sign-in page shows the demo password, with the owner's yes, because the owner could not sign in. The design's
+  picture says "Any password for the demo", which is not true of real logins. The line is hidden under "Use my own email".
 
 ## Problems
 

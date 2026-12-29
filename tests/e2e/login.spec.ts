@@ -36,6 +36,20 @@ test('the teacher reaches the teacher page', async ({ page }) => {
   await expect(page).toHaveURL(/\/teacher/)
 })
 
+test('a visitor can sign in with the password shown on the page', async ({ page }) => {
+  await page.goto('/login')
+  const shown = await page.getByText('Demo password for all three roles').locator('strong').innerText()
+  await signIn(page, 'Teacher', shown)
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+})
+
+test('the demo password is hidden from someone using their own email', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Use my own email' }).click()
+  await expect(page.getByLabel('Email')).toBeVisible()
+  await expect(page.getByText('Demo password for all three roles')).toHaveCount(0)
+})
+
 test('a wrong password explains itself and keeps the chosen role', async ({ page }) => {
   await signIn(page, 'Parent', 'not-the-password')
   await expect(page.getByRole('alert').filter({ hasText: 'password' })).toBeVisible()

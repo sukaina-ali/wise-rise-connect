@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { startTransition, useActionState, useState, type FormEvent } from 'react'
+import { DEMO_PASSWORD } from '@/lib/demo/accounts'
 import { signIn, type LoginState } from './actions'
 
 const roles = [
@@ -44,6 +45,7 @@ export function LoginForm() {
         <input className="input" type="password" name="password" autoComplete="current-password" required
           value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
+      {!own && <p className="notice">Demo password for all three roles: <strong className="select-all">{DEMO_PASSWORD}</strong></p>}
       {state.error && <p className="notice notice-red" role="alert">{state.error}</p>}
       <button className="btn btn-primary" disabled={pending || !password}>{pending ? 'Signing in…' : 'Sign in'}</button>
       <div className="login-links">

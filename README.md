@@ -51,7 +51,7 @@ Calls ring inside the app, in a browser page. They are not telephone calls.
 
 ## Demo logins
 
-Choose a role on the sign-in page. All three use the password `WiseRise-Demo-2026`.
+Choose a role on the sign-in page. All three use the password `WiseRise-Demo-2026`, which is also shown there.
 
 | Role | Email | Who |
 | --- | --- | --- |
