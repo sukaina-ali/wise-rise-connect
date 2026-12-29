@@ -304,8 +304,9 @@ the laptop. Screens compared with designs 21 and 02. The join page has no design
 
 ## For me to check
 
-- Watch the demo video once with the sound on, then upload it. It is on the laptop only, in `for-me/video/`, and `UPLOAD.md` there
-  gives the clicks. Send Claude the link, so it can go at the top of the README.
+- Done on 29 December: the owner uploaded the demo video, https://youtu.be/KsGkyZG5Klk. The link is at the top of the README. It answers
+  without signing in. Playing it all the way through on YouTube was not checked by Claude.
+- Make the GitHub repo public, or invite the teacher to it, before handing in. It is still private.
 - Ring your real phone, between 9 am and 9 pm. On the phone, open the live site, sign in as the parent and tap "Turn on
   calls". On the laptop, sign in as the admin, open AI calls, choose Ali Raza (Class 5, Section B) and Fee reminder, tap
   "Generate script", then "Approve and call parent". Check that the phone rings aloud, the Urdu voice is clear, and

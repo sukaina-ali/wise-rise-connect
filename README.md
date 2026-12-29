@@ -4,6 +4,8 @@ An AI layer for a Pakistani private school's office. AI drafts or recommends, pe
 
 **Live app:** https://wise-rise-connect.vercel.app
 
+**Demo video:** https://youtu.be/KsGkyZG5Klk (3 min 48 s: the problem, the app working, how it was built, and its limits)
+
 This is a capstone project. The school, the people and every record are invented.
 
 ## The problem
